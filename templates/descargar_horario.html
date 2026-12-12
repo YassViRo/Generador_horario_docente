@@ -1,0 +1,115 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Descargar horario docente {% endblock %}
+{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/disponibilidad_docente.css">
+{% endblock %}
+
+<div class="container-fluid ">
+
+    <h2 class="my-4 text-title-pantalla">Descargar horarios por docente</h2>
+    
+    <form action="/descargar_horario" method="post" class="row g-4 align-items-center justify-content-between">
+
+        <div class="d-flex align-items-center my-2">
+            <div class="col-auto">
+                <label for="id_semestre" class="form-label">SEMESTRE ACADÉMICO:</label>
+            </div>
+            <div class="col-auto">
+                <select id="id_semestre" name="id_semestre" class="form-select">
+                    {% for semestre in semestres %}
+                    <option value="{{ semestre.codigo_semestre }}" {% if semestre.codigo_semestre == selected_semestre %}selected{% endif %}>
+                        {{ semestre.codigo_semestre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center my-2">
+            <div class="col-auto">
+                <label for="id_docente" class="form-label">DOCENTE:</label>
+            </div>
+            <div class="col-auto">
+                <input type="text" id="docente_input" placeholder="Escribe para buscar..." class="form-control" style="width: 390px;" onkeyup="filtrarDocentes('docente_input', 'resultados_docentes', '/horario_docente')">
+                <input type="hidden" id="docente_id" name="id_docente">
+                <div style="position: absolute;" id="resultados_docentes"></div>                
+            </div>  
+        </div>
+
+        <div class="d-flex align-items-center my-2">
+            <div class="col-auto">
+                <button type="button" class="boton-mostrar" style="padding: 0.375rem 3rem;" onclick="filtrarDocentesbutton()">Buscar</button>
+            </div>
+        </div>
+    </form>
+
+    <hr>
+
+    <div id="tabla_docentes">
+        <table class="table table-hover table-bordered text-center">
+            <thead class="tabla-encabezado">
+              <tr>
+                <th scope="col" class="col-1">N°</th>
+                <th scope="col" class="col-6">Nombre</th>
+                <th scope="col" class="col-estado" style="width: 10%;">Estado</th>
+                <th scope="col" class="col-1">
+                    <input id="todos-docentes" type="checkbox" onclick="toggleAllChecks(this)">
+                </th>
+              </tr>
+            </thead>
+            <tbody id="docentes_body">
+                {% for docente in docentes %}
+                <tr id="{{ docente.dni }}" class="{% if docente.estado == 'Sin carga' %}gris{% endif %}">
+                    <td>{{ (current_page - 1) * per_page + loop.index }}</td>
+                    <td style="text-align: justify;">{{ docente.nombre}}</td>
+                    <td style="text-align: center;">{{ docente.estado }}</td>
+                    <td id="{{ docente.dni }}" class="g">
+                        <input class="docentesselec" type="checkbox" {% if docente.estado == "Sin carga" %}disabled{% endif %}>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <br>
+
+    <div class="d-flex justify-content-end" style="width: 100%;">
+        <nav aria-label="Page navigation example m-3">
+            <ul class="pagination">
+                <li class="page-item {% if current_page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ current_page - 1 }}&id_semestre={{ selected_semestre }}&docente_nombre={{ docente_nombre }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% for page in range(1, total_pages + 1) %}
+                <li class="page-item {% if page == current_page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ page }}&id_semestre={{ selected_semestre }}&docente_nombre={{ docente_nombre }}">{{ page }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if current_page == total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ current_page + 1 }}&id_semestre={{ selected_semestre }}&docente_nombre={{ docente_nombre }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="col-auto">
+            <button id="limpiar_local" type="button" class="btn btn-secondary">Cancelar</button>
+        </div>
+
+        <div class="col-auto">
+            <button id="buscar-horarios-docentes" type="button" class="boton-mostrar" disabled>Procesar</button>
+        </div>
+
+        
+    </div>
+    
+    {% block js %}
+    <script src="../static/js/local_storages/local_storage_descargar_horario.js"></script>
+    <script src="../static/js/filtros/filtro_descarga_horario.js"></script>
+    <script src="../static/js/extraJS/archivo_pdf.js"></script>
+    {% endblock %}
+
+    {% endblock %}

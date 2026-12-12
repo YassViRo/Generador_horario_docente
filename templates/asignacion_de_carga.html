@@ -1,0 +1,184 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Asignación de carga lectiva {% endblock %}
+{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/asignacion_de_carga.css">
+
+{% endblock %}
+<div class="container-fluid">
+  <h2 class=" my-4 text-title-pantalla">Asignación de carga lectiva</h2>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+      {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="cerrar" data-dismiss="alert" aria-label="cerrar">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+      {% endfor %}
+  {% endif %}
+  {% endwith %}
+  <form action="/asignacion_de_carga" method="post" id="formCargaLectiva">
+    <div class="row g-2 align-items-center  my-4 ">
+      <div class=" d-flex align-items-center" style="width: 30%;">
+
+        <div class="col-auto">
+          <label for="id_docente" class="form-label">SEMESTRE ACADÉMICO:</label>
+        </div>
+
+        <div style="width: 100%;">
+          <input type="text" class="form-control col-auto" value="{{semestre}}" disabled>
+        </div>
+
+      </div>
+
+      <div class=" d-flex align-items-center my-2 col-auto" style="width: 70%;">
+        <div class="col-auto">
+          <label for="id_docente" class="form-label">ESCUELA:</label>
+        </div>
+        <div style="width: 100%;">
+          <input type="text" class="form-control" value="{{escuelas}}" disabled>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="d-flex d-block d-sm-block d-md-flex d-lg-flex d-xl-flex row g-2  ">
+
+      <div class=" d-flex " style="width: 55%;">
+        <div class="col-auto">
+          <label for="id_docente" class="form-label pt-1">CURSO:</label>
+        </div>
+        <div style="width: 100%;">
+          <input type="text" class="form-control" id="curso_input" placeholder="Ingrese el nombre del curso" aria-label="Username"
+            aria-describedby="addon-wrapping" onkeyup="filtrarGrupos()" oninput="filtrarLetras(event)" >
+        </div>
+  
+      </div>
+  
+      <div class="d-flex justify-content-end" style="width: 45%;">
+        <nav aria-label="Page navigation example ">
+          <ul class="pagination ml-3">
+            <li class="page-item {{ 'disabled' if current_page == 1 else '' }}">
+              <a class="page-link" href="?page={{ current_page - 1 }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+              </a>
+            </li>
+            {% for page in range(1, total_pages + 1) %}
+            <li class="page-item {{ 'active' if page == current_page else '' }}">
+              <a class="page-link" href="?page={{ page }}">{{ page }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {{ 'disabled' if current_page == total_pages else '' }}">
+              <a class="page-link" href="?page={{ current_page + 1 }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="col-auto mb-3">
+          <button type="submit" class="boton-mostrar eliminarLocalStorageDocentesAsignados">Guardar</button>
+        </div>
+  
+      </div>
+  
+    </div>
+    <table class=" table table-bordered text-center" id="hola">
+      <thead class="tabla-encabezado">
+          <tr>
+              <th scope="col" class="col-2">Código</th>
+              <th scope="col" class="col-1">Ciclo</th>
+              <th scope="col" class="col-5">Nombre</th>
+              <th scope="col" class="col-1">Grupo</th>
+              <th scope="col" class="col-4">Docente</th>
+          </tr>
+      </thead>
+      <tbody>
+      <tbody id="grupos_body">
+          {% for curso in cursos %}
+          <tr>
+              <td class="w-1">{{ curso.codigo_curso }}</td>
+              <td>{{ curso.ciclo}}</td>
+              <td style="text-align: justify;">{{curso.nombre_curso}}</td>
+              <td  class="denominacion">{{curso.denominacion}}</td> 
+            
+              <td id="{{ curso.grupo_id }}" class="g">
+                <div class="select-container">
+                  <input type="text" class="select-input" placeholder="Buscar docente" readonly>
+                  <div id="{{ curso.grupo_id }}" class="select-dropdown">
+                      <div class="filter-input-container">
+                          <input type="text" class="filter-input" placeholder="Filtrar docentes">
+                      </div>
+                      {% for docente in docentes %}
+                      <label class="select-item">
+                          <input type="checkbox" id="{{docente.dni_docente}}" name="docente_{{ curso.curso_id }}" value="{{ docente.apellido_paterno }} {{ docente.apellido_materno }} {{ docente.nombre_docente }}">
+                          {{ docente.apellido_paterno }} {{ docente.apellido_materno }} {{ docente.nombre_docente }}
+                      </label>
+                      {% endfor %}
+                  </div>
+              </div>
+              
+              </td>
+          </tr>
+          {% endfor %}
+      </tbody>
+  
+      </tbody>
+  </table>
+  <div class="d-flex d-block d-sm-block d-md-flex d-lg-flex d-xl-flex justify-content-end row my-3">
+    <nav aria-label="Page navigation example ">
+        <ul class="pagination ml-3">
+            <li class="page-item {{ 'disabled' if current_page == 1 else '' }}">
+                <a class="page-link" href="?page={{ current_page - 1 }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% for page in range(1, total_pages + 1) %}
+            <li class="page-item {{ 'active' if page == current_page else '' }}">
+                <a class="page-link" href="?page={{ page }}">{{ page }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {{ 'disabled' if current_page == total_pages else '' }}">
+                <a class="page-link" href="?page={{ current_page + 1 }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <input type="hidden" name="docentesAsignados" id="docentesAsignados">
+
+    <div class="col-auto ">
+
+        <button type="submit" class="boton-mostrar eliminarLocalStorageDocentesAsignados" >Guardar</button>
+    </div>
+  </div>
+  </div>
+  </form>
+
+{% block js %}
+<script src="../static/js/extraJS/select.js"></script>
+<script src="../static/js/local_storages/localStorage_asignacion.js"></script>
+<script src="../static/js/filtros/filtro_grupo.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      var closeButtons = document.querySelectorAll('.cerrar');
+      closeButtons.forEach(function(button) {
+          button.onclick = function() {
+              var alert = this.parentElement;
+              alert.style.opacity = '0';
+              setTimeout(function() { alert.style.display = 'none'; }, 600);
+          };
+      });
+  });
+  function filtrarLetras(event) {
+            const input = event.target;
+            const value = input.value;
+            input.value = value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '');
+    }
+
+  </script>
+{% endblock %}
+
+{% endblock %}

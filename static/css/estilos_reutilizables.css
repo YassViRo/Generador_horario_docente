@@ -1,0 +1,362 @@
+/** CSS DE LA PAGINACIÓN **/
+
+.pagination .page-link {
+  color: #e33439ff;
+  margin-left: 2px;
+  border-radius: 5px;
+}
+
+.pagination .page-link:hover {
+  color: #e33439ff;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #e33439ff;
+  border-color: #e33439ff;
+  color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #e33439ff;
+}
+
+.cant {
+  border: none;
+}
+
+/** CSS PARA LA TABLAS **/
+
+.table {
+  width: 100%;
+  margin: 0 auto;
+  font-family: "Nunito", sans-serif;
+}
+
+.table-bordered {
+  box-shadow: -15px 0px 79px 4px rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tabla-encabezado {
+  background-color: #e33439ff;
+  color: white;
+  font-weight: bold;
+}
+
+.table-bordered td,
+.table-bordered th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/** MEDIA PARA AJUSTAR LE CONTENIDO DE LA TABLA CUANDO SEA PEQUEÑO **/
+
+@media (max-width: 992px) {
+  .table-bordered td,
+  .table-bordered th {
+      white-space: nowrap;
+  }
+}
+
+/** CSS PARA LOS LABELS: SEMETRE ACADÉMICO, DOCENTE, CURSO, ETC ETC **/
+
+.form-label {
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+/** CSS PARA EL SELECT **/
+
+.form-select {
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #495057;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+}
+
+/** CSS PARA EL MOSTRAR EL DOCENTE SELECCIONADO **/
+
+.docente-name {
+  font-size: 20px;
+}
+
+.docente-name span {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/** CSS PARA EL BOTON **/
+
+.boton-mostrar {
+  color: #fff;
+  background-color: #53c22cff;
+  border-color: #53c22cff;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  border: none;
+  font-weight: bold;
+  transition: 0.3s ease;
+}
+
+.boton-mostrar:hover:enabled {
+  background-color: rgb(66, 170, 29) !important;
+  border-color: rgb(66, 170, 29) !important;
+}
+
+.boton-mostrar:focus {
+  box-shadow: 0 0 0 0.25rem rgb(66, 170, 29);
+  border: none;
+}
+/** CSS PARA EL BOTÓN ELIMINAR **/
+
+.boton-eliminar {
+  color: #fff;
+  background-color: #ff4d4d;  /* Rojo claro */
+  border-color: #ff4d4d;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  border: none;
+  font-weight: bold;
+  transition: 0.3s ease;
+  margin-left: 5px;
+}
+
+.boton-eliminar:hover:enabled {
+  background-color: #cc0000 !important;  /* Rojo oscuro */
+  border-color: #cc0000 !important;
+}
+
+.boton-eliminar:focus {
+  box-shadow: 0 0 0 0.25rem rgba(170, 0, 0, 0.5);
+  border: none;
+}
+
+/** CSS PARA EL BOTÓN MODIFICAR **/
+
+.boton-modificar {
+  color: #fff;
+  background-color: #ffc107;  /* Amarillo claro */
+  border-color: #ffc107;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  border: none;
+  font-weight: bold;
+  transition: 0.3s ease;
+  margin-left: 5px;
+}
+
+.boton-modificar:hover:enabled {
+  background-color: #d2ac38 !important;  /* Amarillo oscuro */
+  border-color: #d2ac38 !important;
+}
+
+.boton-modificar:focus {
+  box-shadow: 0 0 0 0.25rem #d2ac38(170, 0, 0, 0.5);
+  border: none;
+}
+
+/** CSS PARA EL BOTÓN CANCELAR **/
+
+.boton-cancelar {
+  color: #fff;
+  background-color: #6c757d;  /* Gris claro */
+  border-color: #6c757d;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  border: none;
+  font-weight: bold;
+  transition: 0.3s ease;
+  margin-left: 5px;
+}
+
+.boton-cancelar:hover:enabled {
+  background-color: #5C636A !important;  /* Gris oscuro */
+  border-color: #5C636A !important;
+}
+
+.boton-cancelar:focus {
+  box-shadow: 0 0 0 0.25rem #5C636A(170, 0, 0, 0.5);
+  border: none;
+}
+
+.boton-cancelar-1 {
+  color: #fff;
+  background-color: #754856;  /* Gris claro */
+  border-color: #6c757d;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  border: none;
+  font-weight: bold;
+  transition: 0.3s ease;
+  margin-left: 5px;
+}
+
+.boton-cancelar-1:hover:enabled {
+  background-color: #7b5964 !important;  /* Gris oscuro */
+  border-color: #7b5964 !important;
+}
+
+.boton-cancelar-1:focus {
+  box-shadow: 0 0 0 0.25rem #7b5964(170, 0, 0, 0.5);
+  border: none;
+}
+
+/** CSS PARA EL FILTRADO DE LOS DOCENTES **/
+
+#resultados_docentes {
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  max-height: 200px; 
+  overflow-y: auto; 
+  width:100%;
+  max-width: 550px;
+}
+
+#resultados_docentes div {
+  padding: 5px;
+  cursor: pointer;
+}
+
+#resultados_docentes div:hover {
+  background-color: #f1f1f1;
+}
+
+
+/** CSS DE CHEKBOX PARA LA ACTIVACION DE ALGO**/
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 1.15em;
+  height: 1.15em;
+  border: 0.15em solid #e33439ff;
+  border-radius: 0.15em;
+  background-color: white;
+  margin: 0;
+  cursor: pointer;
+  position: relative; /* Para posicionar el pseudo-elemento */
+  padding: 0;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  border: none;
+  width: 0.65em;
+  height: 0.65em;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0); /* Inicialmente oculto */
+  clip-path: polygon(
+    14% 44%,
+    0 65%,
+    50% 100%,
+    100% 16%,
+    80% 0%,
+    43% 62%
+  ); /* Forma del check */
+  background-color: rgb(255, 255, 255);
+  transition: transform 120ms ease-in-out;
+}
+
+input[type="checkbox"]:checked {
+  background-color: #e33439ff;
+}
+
+input[type="checkbox"]:checked::before {
+  transform: translate(-50%, -50%) scale(1); /* Mostrar el check cuando está seleccionado */
+}
+
+.g {
+  text-align: center !important;
+  vertical-align: middle !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+#resultados_cursos {
+  background-color: white;
+  border: 1px solid #ccc;
+  z-index: 1000;
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto; 
+  position: absolute; /* Esto asegura que el dropdown no afecte la disposición de otros elementos */
+  width: 90%; /* Ajusta el ancho según sea necesario */
+}
+
+#resultados_cursos div {
+  padding: 5px;
+  cursor: pointer;
+}
+
+#resultados_cursos div:hover {
+  background-color: #f1f1f1;
+}
+
+/** CSS DEL TD DE LA TABLA HORARIO **/
+
+.td-contenido {
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0px !important;
+  color: black !important;
+  font-weight: bold;
+}
+.gris {
+  background-color: #afafaf6e; /* Color gris claro */
+}
+
+.semestre-seleccionado {
+  font-size: 20px;
+}
+
+.semestre-seleccionado span {
+  font-size: 24px;
+  font-weight: bold;
+}
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+  padding-right: 35px; /* Espacio para el botón de cierre */
+}
+
+.cerrar {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+  font-size: 20px;
+}
+
+.cerrar:hover {
+  opacity: 0.8;
+}
+
+#buscar-horarios-docentes:disabled {
+  background-color: rgb(182, 182, 182) !important;
+  cursor: not-allowed;
+}

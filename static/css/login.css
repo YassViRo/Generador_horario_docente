@@ -1,0 +1,46 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url("../img/Fondo-login.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+
+.container {
+  width: 100%;
+  max-width: 700px;
+  background-color: #ffffff;
+  padding: 0px;
+  border-radius: 20px;
+  box-shadow: -15px 0px 80px 4px rgb(255, 255, 255);
+  
+}
+
+.image-logo {
+  align-items: center;
+  justify-content: center;
+  background-color: #e33439ff;
+  border-radius: 20px 0px 0px 20px;
+}
+
+.la-in {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.la-in input {
+  width: 70%;
+}
+
+.fr {
+  justify-content: center;
+  align-items: center;
+  display: flex;
+}
+
+

@@ -1,0 +1,35 @@
+.pdf-style table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 10px;
+  }
+  
+  .pdf-style td, .pdf-style th {
+    font-size: 10px;
+    padding: 5px;
+    word-wrap: break-word;
+  }
+  
+  .pdf-style .hora {
+    width: 60px;
+  }
+  
+  .pdf-style .td-contenido {
+    height: 60px;
+  }
+  
+  .pdf-style .ejemplo {
+    margin-bottom: 10px;
+  }
+  
+  .pdf-style .horario {
+    font-size: 10px;
+  }
+  
+  .pdf-style .text-title-pantalla {
+    font-size: 14px;
+  }
+  
+  .pdf-style .page-break {
+    page-break-before: always;
+  }

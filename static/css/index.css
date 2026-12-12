@@ -1,0 +1,84 @@
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Metrophobic&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap");
+
+/** CSS GENERAL DE LA PÁGINA **/
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Nunito", sans-serif;
+}
+
+body {
+  max-height: 100vw;
+  transition: all 0.3s ease;
+}
+
+/** TIPOGRAFÍA DE LA PÁGINA **/
+
+
+.text-title-pantalla {
+  font-family: "Nunito", sans-serif;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+/** USUARIO DEL SISTEMA **/
+
+.head-user {
+  display: flex;
+  justify-content: right;
+  align-items: center;
+  border-bottom: 1px solid #cccbcb;
+  height: 80px;
+}
+
+/** CSS PARA EL CONTENIDO QUE CAMBIARÁ **/
+
+.contenido_cambiante {
+  position: absolute;
+  top: 0;
+  top: 0;
+  left: 250px;
+  height: 100vh;
+  width: calc(100% - 250px);
+  transition: all 0.3s ease;
+}
+
+
+@media (max-width: 530px) {
+  .compr-button {
+    font-size: 70%;
+  }
+}
+@media (max-width: 530px) {
+  .sli-text h3 {
+    font-size: 100%;
+  }
+}
+@media (min-width: 531px) and (max-width: 669px) {
+  .sli-text h3 {
+    font-size: 180%;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1129) {
+  .sli-text h3 {
+    font-size: 300%;
+  }
+}
+
+@media (min-width: 1129px) and (max-width: 1296px) {
+  .sli-text h3 {
+    font-size: 350%;
+  }
+}
+
+@media (min-width: 1297px) {
+  .sli-text h3 {
+    font-size: 400%;
+  }
+}
+

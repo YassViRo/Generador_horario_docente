@@ -1,0 +1,293 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Mantenimiento de Curso {% endblock %}
+{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/mantenimiento_cursos.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+{% endblock %}
+<div class="container-fluid">
+  <div id="custom-alert" class="alert-hidden" hidden>
+    <span id="custom-alert-message"></span>
+    <span class="close-btn">&times;</span>
+  </div>
+  <h2 class="my-4 text-title-pantalla">Mantenimiento de cursos</h2>
+  <form action="/mantenimiento_cursos" method="post" id="formMantenimientoCurso">
+
+
+    <div class="row g-2 align-items-center my-4 d-flex ">
+
+
+      <div class="d-flex align-items-center" style="width: 75%;">
+        <div class="col-auto">
+          <label for="id_escuela" class="form-label">ESCUELA:</label>
+        </div>
+        <div style="width: 100%;">
+          <select name="id_escuela" id="id_escuela" class="form-select" style="width: 100%;" oninput="handleKeyUp_1()">
+            <option value="">-Selecciona una escuela-</option>
+            {% for escuela in escuelas %}
+            <option value="{{ escuela.escuela_id }}">{{ escuela.nombre_escuela }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center " style="width: 25%;">
+        <div class="col-auto">
+          <label for="planEstudio" class="form-label">PLAN DE ESTUDIO:</label>
+        </div>
+        <div style="width: 100%;">
+          <select class="form-select col-auto justify-content-end" id="planEstudio" name="planEstudio"
+            style="width: 100%;" oninput="handleKeyUp_1()">
+            <option value="">-Selecciona un plan-</option>
+            {% for plan_estudio in plan_estudios %}
+            <option value="{{ plan_estudio.plan_id }}">{{ plan_estudio.descripcion }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+
+    </div>
+    <hr>
+
+    <div class="row g-4 align-items-center my-4 d-flex ">
+
+
+      <div class="d-flex align-items-center" style="width: 24%;">
+        <div class="col-auto">
+          <label for="codigo" class="form-label">CÓDIGO:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center">
+            <input type="text" class="form-control" id="codigo" name="codigo" placeholder="Ingrese el código"
+              oninput="validateLettersOnly_3()" maxlength="12">
+          </div>
+          <div id="mensaje-error" class="text-danger mt-2"></div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center " style="width: 45%;">
+        <div class="col-auto">
+          <label for="curso_input" class="form-label pt-1">CURSO:</label>
+        </div>
+        <div style="width: 100%;">
+          <input type="text" id="curso_input" class="form-control" placeholder="Ingrese el nombre del curso"
+            aria-label="Curso" aria-describedby="addon-wrapping" name="curso_input" oninput="handleKeyUp()">
+          <input type="hidden" id="curso_id" name="curso_id">
+          <div style="position: absolute; z-index: 1; background: white; border: 1px solid #ccc; width: 36.4%;"
+            id="resultados_cursos"></div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center " style="width: 20%;">
+        <div class="col-auto">
+          <label for="ciclo" class="form-label">CICLO:</label>
+        </div>
+        <div style="width: 100%;">
+          <select class="form-select" id="ciclo" name="ciclo" onchange="filtrarCursos3()" style="width: 100%;">
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center " style="width: 11%;">
+        <div class="col-auto pr-0">
+          <label for="estado" class="form-label ">ESTADO:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center justify-content-end" style="width: 100%;">
+            <input type="checkbox" class="form-check-input " id="estado" checked name="estado">
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+
+    <div class="row g-5 align-items-center my-4 d-flex ">
+
+      <div class="d-flex align-items-center" style="width: 20%;">
+        <div class="col-auto">
+          <label for="hrsTeoricas" class="form-label">HRS. TEÓRICAS:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center">
+            <input type="number" class="form-control" id="hrsTeoricas" min="1" max="100" value="1" name="hrsTeoricas"
+              oninput="validateNumbersOnly_1()">
+
+          </div>
+
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center" style="width: 21%;">
+        <div class="col-auto">
+          <label for="hrsPracticas" class="form-label">HRS. PRÁCTICAS:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center">
+            <input type="number" class="form-control" id="hrsPracticas" min="1" max="100" value="1" name="hrsPracticas"
+              oninput="validateNumbersOnly_2()">
+
+          </div>
+
+        </div>
+      </div>
+      <div class="d-flex align-items-center" style="width: 16%;">
+        <div class="col-auto">
+          <label for="creditos" class="form-label">CRÉDITOS:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center">
+            <input type="number" class="form-control" id="creditos" readonly name="creditos">
+
+          </div>
+
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center" style="width: 22%;">
+        <div class="col-auto">
+          <label for="areaEstudio" class="form-label">Á. DE ESTUDIO:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center" style="width: 100%;">
+            <select class="form-select" id="areaEstudio" name="areaEstudio" style="width: 100%;">
+              <option value="">-Seleccione-</option>
+              <option value="G">General</option>
+              <option value="E">Especifico</option>
+              <option value="S">Especializado</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center" style="width: 21%;">
+        <div class="col-auto">
+          <label for="modalidad" class="form-label">MODALIDAD:</label>
+        </div>
+        <div style="width: 100%;">
+          <div class="d-flex align-items-center" style="width: 100%;">
+            <select class="form-select" id="modalidad" name="modalidad" style="width: 100%;">
+              <option value="">-Seleccione-</option>
+              {% for modalidad_curso in modalidad_cursos %}
+              <option value="{{ modalidad_curso.modalidad_curso_id }}">{{ modalidad_curso.nombre_modalidad }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="row g-2 align-items-center d-flex mb-4">
+
+      <div class="d-flex align-items-center justify-content-end" style="width: 100%;">
+        <button type="button" class="boton-mostrar px-5" id="btnNuevo" onclick="nuevoCurso()">Nuevo</button>
+        <button type="button" class="boton-mostrar px-5" id="btnGuardar" style="margin-left: 5px;"
+          onclick="guardarCurso()">Guardar</button>
+        <button type="button" class="boton-modificar px-5" id="btnModificar" style="padding: 0.40rem 3rem;"
+          onclick="modificarCurso()">Modificar</button>
+        <button type="button" class="boton-eliminar px-5" id="btnEliminar" style="padding: 0.40rem 3rem;"
+          data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Eliminar</button>
+        <button type="button" class="boton-cancelar px-5" id="btnCancelar" style="padding: 0.40rem 3rem;"
+          onclick="cancelarCurso()">Cancelar</button>
+      </div>
+
+    </div>
+
+    <div class="row g-2 align-items-center d-flex ">
+      <div class="d-flex align-items-center justify-content-end " style="width: 100%; align-items: center !important;">
+        <nav aria-label=" Page navigation example align-items-center">
+          <ul class="pagination m-0">
+            <li class="page-item {{ 'disabled' if current_page == 1 else '' }}">
+              <a class="page-link" href="?page={{ current_page - 1 }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+              </a>
+            </li>
+            {% for page in range(1, total_pages + 1) %}
+            <li class="page-item {{ 'active' if page == current_page else '' }}">
+              <a class="page-link" href="?page={{ page }}">{{ page }}</a>
+            </li>
+            {% endfor %}
+            <li class="page-item {{ 'disabled' if current_page == total_pages else '' }}">
+              <a class="page-link" href="?page={{ current_page + 1 }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+      </div>
+    </div>
+
+    <div class="modal" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar eliminación</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            ¿Está seguro que desea eliminar este curso?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteBtn" onclick="eliminarCurso()">Sí,
+              eliminar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <div id="tabla_cursos" class="table-responsive mt-4">
+      <table class="table table-hover table-bordered text-center" id="hola">
+        <thead class="tabla-encabezado">
+          <tr>
+            <th scope="col" class="col-2">Código</th>
+            <th scope="col" class="col-1">Ciclo</th>
+            <th scope="col" class="col-6">Nombre</th>
+            <th scope="col" class="col-1">H.T.</th>
+            <th scope="col" class="col-1">H.P.</th>
+            <th scope="col" class="col-1">Créditos</th>
+            <th scope="col" class="col-2">Estado</th>
+            <th scope="col" class="col-2">Área de estudio</th>
+            <th scope="col" class="col-2">Modalidad</th>
+          </tr>
+        </thead>
+        <tbody id="cursos_body">
+          {% for curso in cursos %}
+          <tr>
+            <td>{{ curso.codigo_curso }}</td>
+            <td>{{ curso.ciclo }}</td>
+            <td style="text-align: justify;">{{ curso.nombre_curso }}</td>
+            <td>{{ curso.h_teoria }}</td>
+            <td>{{ curso.h_practica }}</td>
+            <td>{{ curso.creditos }}</td>
+            <td>{{ curso.estado_curso }}</td>
+            <td>{{ curso.area_estudio }}</td>
+            <td>{{ curso.nombre_modalidad }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+</div>
+
+</div>
+
+{% block js %}
+<script src="../static/js/filtros/mantenimiento_curso.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}
+{% endblock %}

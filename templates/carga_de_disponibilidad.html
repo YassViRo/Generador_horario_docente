@@ -1,0 +1,48 @@
+{% extends "vista_principal.html" %}
+{% block titulo %}Carga disponibilidad docente{% endblock %}
+{% block content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/carga_docente.css">
+{% endblock %}
+
+<div class="container-fluid">
+
+    <h2 class="text-title-pantalla">Carga de disponibilidad académica</h2>
+
+    <div class="mt-5">
+        <form action="{{ url_for('carga_de_disponibilidad') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group d-flex align-items-center">
+                <h5 for="formFileLg " class="form-label mb-0 mr-4"> <i class='bx bx-upload'></i> Subir archivo:</h5>
+
+                <div class="file-upload-wrapper">
+                    <label for="fileUpload" class="file-upload-label">Seleccionar archivo</label>
+                    <span id="file-name">Sin archivos seleccionados</span>
+                    <input type="file" id="fileUpload" name="fileUpload" accept=".xlsx, .xls"
+                        onchange="updateFileName()">
+                </div>
+                <button type="submit" class="boton-cargar mt-0 ml-4">Cargar</button>
+
+            </div>
+        </form>
+
+        {% if mensajes %}
+
+        <div
+            class="alert {% if 'La disponibilidad de los docentes se importó correctamente' in mensajes %} alert-success {% else %} alert-warning {% endif %} mt-3">
+            <ul>
+                {% for mensaje in mensajes %}
+                <li>{{ mensaje }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+
+</div>
+{% block js %}
+<script src="../static/js/extraJS/archivo_excel.js"></script>
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Reporte - Disponibilidad horaria docente {% endblock %}
+{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/disponibilidad_docente.css">
+{% endblock %}
+
+<div class="container-fluid ">
+
+    <h2 class="my-4 text-title-pantalla"> Disponibilidad por docente</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}
+
+                <button type="button" class="cerrar" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <form action="/disponibilidad_docente" method="post" class="row g-4 align-items-center justify-content-between">
+
+        <div class=" d-flex  align-items-center my-2"  style="width: 30%;">
+            <div class="col-auto">
+                <label form="id_semestre" class="form-label">SEMESTRE ACADÉMICO:</label>
+            </div>
+    
+            <div style="width: 100%;">
+                <input type="text" class="form-control col-auto" value="{{semestre}}" disabled>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center my-2"  style="width: 50%;">
+            <div class="col-auto">
+                <label for="id_docente" class="form-label">DOCENTE:</label>
+            </div>
+            <div style="width: 100%;">
+                <input type="text" id="docente_input" placeholder="Escribe para buscar..." class="form-control"  onkeyup="filtrarDocentes('docente_input', 'resultados_docentes', '/disponibilidad_docente')">
+                <input type="hidden" id="docente_id" name="id_docente">
+                <div style="position: absolute;" id="resultados_docentes"></div> 
+            </div>  
+        </div>
+
+        <div class="d-flex align-items-center my-2 " style="width: 20%;">
+            <div style="width: 100%;" class=" d-flex justify-content-end">
+                <button type="submit" class="boton-mostrar">Mostrar Disponibilidad</button>
+            </div>
+        </div>
+    </form>
+
+
+    <hr>
+    <p class="my-3 docente-name"> <span>Docente:</span> {{ docente_seleccionado }} </p>
+    <table class="table table-bordered text-center">
+        <thead class="tabla-encabezado">
+            <tr>
+                <th scope="col">Hora</th>
+                {% for diadiponible in diasdisponibles %}
+                <th scope="col">{{ diadiponible }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00',
+            '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00', '18:00-19:00',
+            '19:00-20:00', '20:00-21:00', '21:00-22:00'] %}
+            {% for hora in horas %}
+            <tr>
+                <td class="hora">{{ hora }}</td>
+                {% for diadiponible in diasdisponibles %}
+                <td class="td-contenido">
+                    {% for disponibilidad in disponibilidades %}
+                        {% if disponibilidad[0] == diadiponible and hora >= disponibilidad[1] and hora < disponibilidad[2] %} 
+                            <div class="disponibilidad-celda">
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% block js %}
+    <script src="../static/js/filtros/filtro_docente.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var closeButtons = document.querySelectorAll('.cerrar');
+            closeButtons.forEach(function(button) {
+                button.onclick = function() {
+                    var alert = this.parentElement;
+                    alert.style.opacity = '0';
+                    setTimeout(function() { alert.style.display = 'none'; }, 600);
+                };
+            });
+        });
+        </script>
+    {% endblock %}
+
+    {% endblock %}

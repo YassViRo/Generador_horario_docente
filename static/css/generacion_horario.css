@@ -1,0 +1,26 @@
+@keyframes spinner {
+    100% {
+      transform: rotate(3600deg);
+    }
+  }
+  
+  .loading-container {
+    text-align: center;
+  }
+  
+  .spinner {
+    display: inline-block;
+    width: 100px;
+    height: 100px;
+    background: url('/static/img/spin_apostoles.png') center center;
+    background-size: contain;
+    transition-origin: 50% 50%;
+    animation: spinner 3s infinite alternate ease-in-out;
+  }
+ 
+  .loading-text {
+    position: relative;
+    z-index: 1;
+    font-size: 1.5rem;
+    margin-left: 0.5em;
+  }

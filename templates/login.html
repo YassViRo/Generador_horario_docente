@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <title>Iniciar Sesión</title>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Borrar localStorage
+            localStorage.clear();
+
+            // Borrar cookies
+            document.cookie.split(";").forEach(function(c) {
+                document.cookie = c.trim().split("=")[0] + '=;expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+            });
+        });
+    </script>
+</head>
+
+<body>
+    <div class="container d-flex col-12">
+        <div class="col-6 image-logo">
+            <img src="{{ url_for('static', filename='img/logo-USAT.png') }}" alt="" style="width: 100%;">
+        </div>
+        <div class="col-6 fr">
+            <form method="POST" action="{{ url_for('login') }}">
+                <p style="text-align: center; font-weight: bold; ">Iniciar sesión</p>
+                <div class="form-group">
+                    <div class="d-flex la-in my-3">
+                        <label for="correo_usuario" style="font-weight:600; margin-bottom:0;">Correo</label>
+                        <input type="email" class="form-control" id="correo_usuario" name="correo_usuario" placeholder="Ingrese su correo" required>
+                    </div>
+                    <div class="d-flex la-in my-2">
+                        <label for="password_usuario" style="font-weight:600; margin-bottom:0;">Contraseña</label>
+                        <input type="password" class="form-control" id="password_usuario" name="password_usuario" placeholder="Ingrese su contraseña" required>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-danger w-100">Iniciar</button>
+                </div>
+                {% if error %}
+                    <p style="color:red; text-align:center;">{{ error }}</p>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

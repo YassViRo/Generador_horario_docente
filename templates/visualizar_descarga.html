@@ -1,0 +1,165 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Visualizar Descarga {% endblock %}
+{% block content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilos_reutilizables.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/horario_docente.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/descarga_horario.css') }}">
+{% endblock %}
+
+<div class="container-fluid">
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">Información de curso</h5>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <!-- Contenido del modal-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center my-4">
+        <h2 class="text-title-pantalla">Visualización previa de descarga - Semestre: {{semestre}}</h2>
+        <div class="d-flex justify-content-end">
+            <div class="col-auto">
+                <button type="button" class="boton-mostrar" id="btnDI">Descargar individual</button>
+            </div>
+            <div class="col-auto">
+                <button type="button" class="boton-mostrar d-none" id="btnDB">Descargar todos</button>
+            </div>
+            <div class="col-auto">
+                <button type="button" class="btn btn-secondary" id="btnBack">Regresar</button>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+    
+    <div id="prueba">
+        {% for nombre_completo, horarios in horarios_por_docente.items() %}
+        <div class="page-break">
+            <div class="ejemplo d-flex align-items-center justify-content-between mr-4">
+                <p class="my-3 docente-name"><span>Docente:</span> {{ nombre_completo }}</p>
+                <p style="font-size: 20px; font-weight: bold; margin-right: 5;">
+                    <span style="color: #000066; font-size: 24px;">■</span> Presencial
+                    <span style="color: #800000; font-size: 24px; margin-left: 20px;"">■</span> Virtual
+                </p>
+            </div>
+
+            <div class="tabla-container">
+                <table class="tabla-horarios table table-bordered text-center">
+                    <thead class="tabla-encabezado">
+                        <tr>
+                            <th scope="col">Hora</th>
+                            {% for diadiponible in diasdisponibles %}
+                            <th scope="col">{{ diadiponible }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00',
+                        '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00', '18:00-19:00',
+                        '19:00-20:00', '20:00-21:00', '21:00-22:00'] %}
+
+                        {% for hora in horas %}
+                        <tr>
+                            <td class="hora">{{ hora }}</td> 
+                            {% for diadiponible in diasdisponibles %}
+                            <td class="td-contenido">
+                                {% for horario in horarios %}
+                                {% if horario[0] == diadiponible and hora >= horario[1] and hora < horario[2] %} 
+                                <div class="hor-td">
+                                    <div class="p-2">
+                                        {{ horario[6]}}
+                                        <br>
+                                        ({{ horario[5]}} ciclo -- Grupo {{ horario[3]}} )
+                                        <br>
+                                        {{ horario[8]}}
+                                    </div>
+            
+                                    <div class="horario {% if horario[7] == 'Presencial' %}modalidad-P{% else %}modalidad-V{% endif %}">{{horario[7]}}</div>
+                                    <div class="p-2">
+                                        {% if horario[9] == 3 %}
+                                        Tipo: Práctico
+                                        {% elif horario[9] == 2 %}
+                                        Tipo: Teórico
+                                        {% elif horario[9] == 4 %}
+                                        Tipo: Teórico-Práctico
+                                        {% elif horario[9] == 5 %}
+                                        Tipo: Teórico-Práctico
+                                        {% else %}
+                                        Tipo: Desconocido
+                                        {% endif %}
+                                        <br>
+                                        {{ horario[4]}}
+                                    </div>
+            
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block js %}
+<script src="{{ url_for('static', filename='js/extraJS/sidebar.js') }}"></script>
+<script src="{{ url_for('static', filename='js/extraJS/modal_horario.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ url_for('static', filename='js/extraJS/archivo_pdf.js') }}"></script>
+<script>
+    document.getElementById("btnBack").addEventListener("click", function() {
+        window.location.href = "{{ url_for('descargar_horario') }}";
+    });
+
+    function mergeTableCellsByContent(className) {
+        var tables = document.getElementsByClassName(className);
+        Array.from(tables).forEach(function (table) {
+            var rows = table.getElementsByTagName('tr');
+            var cols;
+            var i, j, cell, nextCell;
+            var cellContent, nextCellContent;
+            var rowspanCount;
+
+            for (j = 1; j < rows[0].cells.length; j++) { // Evita la columna de la hora
+                cell = null;
+                rowspanCount = 1;
+                for (i = 1; i < rows.length; i++) {
+                    cols = rows[i].cells;
+                    if (!cell) {
+                        cell = cols[j];
+                        cellContent = cell.innerHTML;
+                    } else {
+                        nextCell = cols[j];
+                        nextCellContent = nextCell.innerHTML;
+                        if (cellContent === nextCellContent && cellContent.trim() !== '') {
+                            rowspanCount++;
+                            nextCell.style.display = 'none';
+                            cell.rowSpan = rowspanCount;
+                        } else {
+                            cell = nextCell;
+                            cellContent = nextCellContent;
+                            rowspanCount = 1;
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    mergeTableCellsByContent('tabla-horarios');
+</script>
+{% endblock %}
+
+{% endblock %}

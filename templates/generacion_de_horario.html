@@ -1,0 +1,321 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Generar horario docente {% endblock %}
+{% block content %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/disponibilidad_docente.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/static/css/generacion_horario.css">
+<div class="container-fluid">
+
+  <h2 class="text-title-pantalla">Generación de horario del semestre {% for semestre in semestres %}
+    {{semestre.codigo_semestre}} {% endfor %}</h2>
+  <br>
+  <table class="table table-bordered text-center ">
+    <thead class="tabla-encabezado">
+      <tr>
+        <th style="width: 6.61%;" scope="col">N°</th>
+        <th style="width: 46.46%;" scope="col">Criterios</th>
+        <th style="width: 11.61%;" scope="col">Total</th>
+        <th style="width: 18.7%;" scope="col">Registrados</th>
+        <th style="width: 16.62%;" scope="col">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>N° de docentes con horario disponible</td>
+        <td id="total-docentes">{{ docentes }}</td>
+        <td id="registrados-docentes">{{docentes_registrados}}</td>
+        <td>
+          {% if docentes == docentes_registrados %}
+          <i class="bi bi-emoji-smile" style="color: #62cd14; font-size: 15px;"></i>
+          {% else %}
+          <i class="bi bi-emoji-frown" style="color: red; font-size: 15px;"></i>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>N° de grupos horarios con docente asignado</td>
+        <td id="total-grupos">{{grupos}}</td>
+        <td id="registrados-grupos">{{grupos_docentes}}</td>
+        <td>
+          {% if grupos == grupos_docentes %}
+          <i class="bi bi-emoji-smile" style="color: #62cd14; font-size: 15px;"></i>
+          {% else %}
+          <i class="bi bi-emoji-frown" style="color: red; font-size: 15px;"></i>
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="d-flex justify-content-end my-4">
+    <button {% if grupos != grupos_docentes or docentes != docentes_registrados %} disabled style="background-color: gray; cursor: auto;" {% endif %} style="cursor: pointer;" type="submit" class="boton-mostrar" id="generar-horario-btn">Generar horarios</button>
+    <button type="button" class="boton-mostrar boton-eliminar" id="eliminar-horario" {% if not horarios_existentes%} disabled style="background-color: gray; cursor: auto;" {% endif %}>Eliminar horarios</button>
+  </div>
+
+  {% if horarios_existentes %}
+
+  <div class="horarios_sin_asignar">
+    <h3 class="text-center py-3" style="font-weight: bold;">Grupos horarios no insertados:</h3>
+    <table class="table table-bordered ">
+      <thead class="tabla-encabezado">
+        <tr class="text-center">
+          <th scope="col" class="col-3">Curso</th>
+          <th scope="col" class="col-1">Grupo</th>
+          <th scope="col" class="col-3">Docente</th>
+          <th scope="col" class="col-1">H. Asignadas</th>
+          <th scope="col" class="col-1">H. Totales</th>
+          <th scope="col" class="col-1">H. Faltantes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for horario in horarios_sin_asignar %}
+          <tr>
+            <td>{{ horario[0] }}</td>
+            <td  class="text-center">{{ horario[1] }}</td>
+            <td>{{ horario[2] }}</td>
+            <td  class="text-center">{{ horario[3] }}</td>
+            <td  class="text-center">{{ horario[4] }}</td>
+            <td  class="text-center">{{ horario[5] }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  
+</div>
+
+<div class="modal" id="progressModal" tabindex="-1" aria-labelledby="progressModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="progressModalLabel">Generando horarios</h5>
+        <div id="tiempo_estimado">
+          {% if tiempo_estimado %}
+          <p>Tiempo estimado: {{ tiempo_estimado }}</p>
+          {% else %}
+          <p>No hay datos de tiempo estimado disponibles.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <div class="spinner-center"></div>
+          <br>
+          <div class="loading-text">Generando... Tenga paciencia</div>
+          <br>
+          <div id="contador"></div>
+          <br>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmModalLabel">Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ¿Estás seguro de que deseas eliminar todos los horarios? Esta acción no se puede deshacer.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button style="cursor: pointer; margin-left: 10px;" type="submit" class="boton-mostrar boton-eliminar"
+          id="confirmDeleteBtn">Eliminar horarios</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para el mensaje de éxito -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="successModalLabel">Operación exitosa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+          id="closeSuccessModal"></button>
+      </div>
+      <div class="modal-body">
+        Horario generado con éxito
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="acceptSuccessBtn">ACEPTAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="alertPlaceholder" class="container mt-3"></div>
+<script>
+  // Obtener el botón por su ID
+  const button = document.getElementById('confirmDeleteBtn');
+
+  // Añadir un evento click al botón
+  button.onclick = function () {
+    // Establecer un temporizador de 3 segundos
+    setTimeout(function () {
+      // Refrescar la página
+      location.reload();
+    }, 3000); // 3000 milisegundos = 3 segundos
+  };
+  document.addEventListener("DOMContentLoaded", function () {
+    var totalDocentes = parseInt(document.getElementById("total-docentes").innerText);
+    var registradosDocentes = parseInt(document.getElementById("registrados-docentes").innerText);
+    var totalGrupos = parseInt(document.getElementById("total-grupos").innerText);
+    var registradosGrupos = parseInt(document.getElementById("registrados-grupos").innerText);
+
+    var generarHorarioBtn = document.getElementById("generar-horario-btn");
+    var eliminarHorarioBtn = document.getElementById("eliminar-horario");
+    var confirmModalElement = document.getElementById("confirmModal");
+    var confirmModal = new bootstrap.Modal(confirmModalElement);
+    var confirmarEliminar = document.getElementById("confirmDeleteBtn");
+    var contador = document.getElementById("contador");
+    var progressModal = new bootstrap.Modal(document.getElementById('progressModal'), {
+      keyboard: false,
+      backdrop: 'static'  // Evita que el usuario cierre el modal haciendo clic fuera
+    });
+    var successModal = new bootstrap.Modal(document.getElementById('successModal'), {
+      keyboard: false,
+      backdrop: 'static'  // Evita que el usuario cierre el modal haciendo clic fuera
+    });
+    var acceptSuccessBtn = document.getElementById('acceptSuccessBtn');
+    var closeSuccessModalBtn = document.getElementById('closeSuccessModal');
+
+    var intervalo;
+
+    function formatearTiempo(segundos) {
+      const horas = Math.floor(segundos / 3600);
+      const minutos = Math.floor((segundos % 3600) / 60);
+      const segundosRestantes = Math.floor(segundos % 60);
+      let resultado = '';
+
+      if (horas > 0) {
+        resultado += `${horas} hor. `;
+      }
+      if (minutos > 0) {
+        resultado += `${minutos} min. `;
+      }
+      resultado += `${segundosRestantes} seg.`;
+
+      return resultado;
+    }
+
+    function formatearTiempoEstimado(segundos) {
+      const horas = Math.floor(segundos / 3600);
+      const minutos = Math.floor((segundos % 3600) / 60);
+      let resultado = '';
+
+      if (horas > 0) {
+        resultado += `${horas} hor. `;
+      }
+      if (minutos > 0) {
+        resultado += `${minutos} min.`;
+      }
+
+      return resultado;
+    }
+
+    function detenerContador() {
+      clearInterval(intervalo);
+    }
+
+    generarHorarioBtn.addEventListener("click", function () {
+      progressModal.show();
+      var segundos = 0;
+      intervalo = setInterval(function () {
+        segundos++;
+        contador.innerText = "Tiempo transcurrido: " + formatearTiempo(segundos);
+        progreso = Math.min(progreso + 1, 100);
+      }, 1000);
+
+      fetch("/generar_horario", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          totalDocentes: totalDocentes,
+          registradosDocentes: registradosDocentes,
+          totalGrupos: totalGrupos,
+          registradosGrupos: registradosGrupos,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          detenerContador();
+          progressModal.hide();
+          successModal.show();
+          if (data.tiempo_estimado !== undefined) {
+            document.getElementById("tiempo_estimado").innerText = "Tiempo estimado: " + formatearTiempoEstimado(Math.round(data.tiempo_estimado));
+          }
+        });
+    });
+
+    acceptSuccessBtn.addEventListener("click", function () {
+      detenerContador();
+      location.reload();  // Recargar la página cuando se haga clic en "ACEPTAR"
+    });
+
+    closeSuccessModalBtn.addEventListener("click", function () {
+      detenerContador();
+    });
+
+    eliminarHorarioBtn.addEventListener("click", function () {
+      if (eliminarHorarioBtn.disabled) {
+        alert("Sistema sin horarios asignados");
+      } else {
+        confirmModal.show();
+      }
+    });
+
+    function showAlert(message, type) {
+      const alertPlaceholder = document.getElementById('alertPlaceholder');
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = [
+        `<div class="alert alert-${type} alert-dismissible fade show" role="alert">`,
+        `   <span>${message}</span>`,
+        '   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>',
+        '</div>'
+      ].join('');
+
+      alertPlaceholder.append(wrapper);
+    }
+
+    confirmarEliminar.addEventListener("click", function () {
+      console.log("Confirmar eliminación clickeado");
+      fetch("/eliminar_horario", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        }
+      })
+        .then((response) => {
+          if (response.ok) {
+            return response.json();
+          } else {
+            confirmModal.hide();
+            throw new Error('Falló la operación');
+          }
+        })
+        .then((data) => {
+          confirmModal.hide();
+          showAlert(data.message, 'success');  // 'success' es para mensajes de éxito
+        })
+        .catch((error) => {
+          console.error("Error al eliminar horarios:", error);
+          showAlert("Error al eliminar horarios: " + error.message, 'danger');  // 'danger' es para mensajes de error
+        });
+    }, { once: true });
+  });
+</script>
+
+{% endblock %}

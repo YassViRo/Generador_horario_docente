@@ -1,0 +1,284 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Reporte - Horarios de curso {% endblock %}
+{% block content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/horario_docente.css">
+{% endblock %}
+
+<div class="container-fluid">
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">Información de curso</h5>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <!-- Contenido del modal-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="my-4 text-title-pantalla"> Horarios asignados por curso</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="cerrar" data-dismiss="alert" aria-label="cerrar">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <form action="/horario_cursos" method="post" class="row g-3">
+        <div class="container-fluid">
+            <div class="row g-2 align-items-center my-4">
+                <div class="d-flex align-items-center" style="width: 30%;">
+                    <div class="col-auto">
+                        <label for="id_semestre" class="form-label">SEMESTRE ACADÉMICO:</label>
+                    </div>
+                    <div style="width: 100%;">
+                        <select name="id_semestre" id="id_semestre" class="form-select" style="width: 100%;">
+                            {% for semestre in semestres %}
+                            <option value="{{ semestre.codigo_semestre }}">{{ semestre.codigo_semestre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center my-2 col-auto" style="width: 70%;">
+                    <div class="col-auto">
+                        <label for="id_escuela" class="form-label">ESCUELA:</label>
+                    </div>
+                    <div style="width: 100%;">
+                        <select name="id_escuela" id="id_escuela" class="form-select" style="width: 100%;">
+                            {% for escuela in escuelas %}
+                            <option value="{{ escuela.escuela_id }}">{{ escuela.nombre_escuela }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row g-2 align-items-center">
+
+
+                <div class="d-flex align-items-center my-2 pl-0 col-auto" style="width: 85%;">
+                    <div class="col-auto ">
+                        <label for="curso_input" class="form-label ">CURSO:</label>
+                    </div>
+                    <div style="width: 100%;">
+                        <input type="text" id="curso_input" name="curso_input" placeholder="Escribe para buscar..."
+                            class="form-control" style="width: 100%;"
+                            onkeyup="filtrarCursos2('curso_input', 'resultados_cursos', '/obtener_cursos')">
+                        <input type="hidden" id="curso_id" name="curso_id">
+                        <div class="col-auto" id="resultados_cursos"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end" style="width: 15%;">
+                    <div class="col-auto align-items-center" style="width: 100%">
+                        <button type="submit" class="boton-mostrar col-auto" style="width: 100%">Buscar</button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </form>
+
+    <hr>
+
+
+
+
+    {% for denominacion, data in horarios_por_denominacion.items() %}
+    <div class="horario-container mb-4">
+        <div class="d-flex align-items-center justify-content-between">
+
+            <p class="my-3 docente-name "><span>Ciclo:</span> {{ ciclo }}</p>
+            <p class="my-3 docente-name "><span>Curso:</span> {{ curso_seleccionado }}</p>
+            <p class="my-3 docente-name "><span>Grupo Horario:</span> {{ denominacion }}</p>
+            <p class="my-3 docente-name "><span>Docente:</span> {{ data.docente }}</p>
+        </div>
+        <table  class="tabla-horarios table table-bordered text-center">
+            <thead class="tabla-encabezado">
+                <tr>
+                    <th scope="col">Hora</th>
+                    {% for diadiponible in diasdisponibles %}
+                    <th scope="col">{{ diadiponible }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00',
+                '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00', '18:00-19:00',
+                '19:00-20:00', '20:00-21:00', '21:00-22:00', '22:00-23:00'] %}
+
+                {% for hora in horas %}
+                <tr>
+                    <td class="hora">{{ hora }}</td>
+                    {% for diadiponible in diasdisponibles %}
+                    <td class="td-contenido">
+                        {% for horario in data.horarios %}
+                        {% if horario["dia"] == diadiponible and hora >= horario["hora_inicio"] and hora <
+                            horario["hora_fin"] %} 
+                            <div class="hor-td">
+                                <div class="p-2">
+                                    {{ horario["nombre_curso"]}}
+                                    <br>
+                                    ({{ horario["ciclo"]}} ciclo -- Grupo {{ horario["denominacion"]}} )
+                                    <br>
+                                    {{ horario["abreviatura"]}}
+                                </div>
+                                <div class="horario {% if horario["modalidad"] == 'Presencial' %}modalidad-P{% else %}modalidad-V{% endif %}">{{horario["modalidad"]}}</div>
+                                <div class="p-2">
+                                    {% if horario["canthoras"] == 3 %}
+                                    Tipo: Práctico
+                                    {% elif horario["canthoras"] == 2 %}
+                                    Tipo: Teórico
+                                    {% elif horario["canthoras"] == 4 %}
+                                    Tipo: Teórico-Práctico
+                                    {% elif horario["canthoras"] == 5 %}
+                                    Tipo: Teórico-Práctico
+                                    {% else %}
+                                    Tipo: Desconocido
+                                    {% endif %}
+                                    <br>
+                                    {{ horario["ambiente"]}}
+                                </div>
+                         
+                            </div>
+
+
+
+
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+{% endfor %}
+</div>
+
+
+{% block js %}
+<script>
+    function adjustWidth() {
+        const input = document.getElementById('curso_input');
+        const resultados = document.getElementById('resultados_cursos');
+        resultados.style.width = input.offsetWidth + 'px';
+    }
+    adjustWidth();
+    window.addEventListener('resize', adjustWidth);
+
+    function filtrarCursos(inputId, resultadosId, url) {
+
+        console.log('Filtrar cursos:', document.getElementById(inputId).value);
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const semestreSelect = document.getElementById("id_semestre");
+        const escuelaSelect = document.getElementById("id_escuela");
+        const cursoSelect = document.getElementById("id_curso");
+
+        function cargarCursos() {
+            const semestreId = semestreSelect.value;
+            const escuelaId = escuelaSelect.value;
+
+            // Verifica que se hayan seleccionado valores válidos
+            if (semestreId && escuelaId && semestreId !== "" && escuelaId !== "") {
+                fetch("/obtener_cursos", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ id_semestre: semestreId, id_escuela: escuelaId })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        cursoSelect.innerHTML = '<option value="">Seleccione un curso</option>';
+                        data.forEach(curso => {
+                            const option = document.createElement("option");
+                            option.value = curso.curso_id;
+                            option.textContent = curso.nombre_curso;
+                            cursoSelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => console.error("Error al cargar los cursos:", error));
+            } else {
+                cursoSelect.innerHTML = '<option value="">Seleccione un curso</option>';
+            }
+        }
+
+        semestreSelect.addEventListener("change", cargarCursos);
+        escuelaSelect.addEventListener("change", cargarCursos);
+    });
+</script>
+<script src="../static/js/extraJS/modal_horario.js"></script>
+<script src="../static/js/filtros/filtro_curso.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var closeButtons = document.querySelectorAll('.cerrar');
+        closeButtons.forEach(function (button) {
+            button.onclick = function () {
+                var alert = this.parentElement;
+                alert.style.opacity = '0';
+                setTimeout(function () { alert.style.display = 'none'; }, 600);
+            };
+        });
+
+        function mergeTableCellsByContent(className) {
+            var tables = document.getElementsByClassName(className);
+            Array.from(tables).forEach(function (table) {
+                var rows = table.getElementsByTagName('tr');
+                var cols;
+                var i, j, cell, nextCell;
+                var cellContent, nextCellContent;
+                var rowspanCount;
+
+                for (j = 1; j < rows[0].cells.length; j++) { // Evita la columna de la hora
+                    cell = null;
+                    rowspanCount = 1;
+                    for (i = 1; i < rows.length; i++) {
+                        cols = rows[i].cells;
+                        if (!cell) {
+                            cell = cols[j];
+                            cellContent = cell.innerHTML;
+                        } else {
+                            nextCell = cols[j];
+                            nextCellContent = nextCell.innerHTML;
+                            if (cellContent === nextCellContent && cellContent.trim() !== '') {
+                                rowspanCount++;
+                                nextCell.style.display = 'none';
+                                cell.rowSpan = rowspanCount;
+                            } else {
+                                cell = nextCell;
+                                cellContent = nextCellContent;
+                                rowspanCount = 1;
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        mergeTableCellsByContent('tabla-horarios');
+    });
+</script>
+
+{% endblock %}
+
+{% endblock %}

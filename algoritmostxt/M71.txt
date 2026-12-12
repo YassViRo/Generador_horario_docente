@@ -1,0 +1,240 @@
+-- ALGORITMO M71 SIN CICLO ORDDENADO
+
+CREATE OR REPLACE FUNCTION generarHorarioM71 (
+    p_dia VARCHAR, 
+    p_inicio TIME, 
+    p_grupo INTEGER, 
+    p_asignacion INTEGER,
+    p_docente CHAR,
+    p_curso INTEGER
+) RETURNS INTEGER AS 
+$$
+DECLARE
+    v_existenciDisponibilidad INTEGER;
+    v_escuela INTEGER;
+    v_ambiente VARCHAR;
+    v_h_max NUMERIC;
+    v_existenciaGrupo INTEGER;
+    v_conflictoHorario INTEGER;
+    v_conflictoGrupo INTEGER;
+    v_horasTotalCurso INTEGER;
+    v_horasCursoAsg NUMERIC;
+    v_horasRestantes NUMERIC;
+    v_docente_asignado INTEGER;
+    v_conflictoAmbiente INTEGER;
+    v_ciclo INTEGER;
+    v_denominacion VARCHAR;
+    v_conflictogrupociclo INTEGER;
+    p_fin TIME;
+BEGIN 
+
+    SELECT SUM(h_practica + h_teoria)
+    INTO v_horasTotalCurso
+    FROM CURSO
+    WHERE CURSO_ID = p_curso;
+
+    SELECT COALESCE(ROUND(EXTRACT(EPOCH FROM SUM(h_fin - h_inicio)) / 3600, 0), 0)
+    INTO v_horasCursoAsg
+    FROM HORARIO HR
+    INNER JOIN GRUPO GR ON GR.GRUPO_ID = HR.GRUPO_ID
+    INNER JOIN CURSO CU ON CU.CURSO_ID = GR.CURSO_ID
+    WHERE CU.CURSO_ID = p_curso
+    AND GR.GRUPO_ID = p_grupo;
+    
+    v_horasRestantes := v_horasTotalCurso -  v_horasCursoAsg;
+
+
+    IF v_horasTotalCurso = 6 THEN
+        p_fin := p_inicio + INTERVAL '3 hours' ;                         
+    ELSIF (v_horasTotalCurso = 5 AND v_horasRestantes = 3) OR (v_horasTotalCurso = 5 AND v_horasRestantes = 5) THEN
+        p_fin := p_inicio + INTERVAL '3 hours'  ;                             
+    ELSIF v_horasTotalCurso = 5 AND v_horasRestantes = 2 THEN
+        p_fin := p_inicio +INTERVAL '2 hours';
+    ELSIF v_horasTotalCurso = 4 THEN
+        p_fin := p_inicio + INTERVAL '4 hours';
+    ELSE  
+        p_fin := p_inicio + INTERVAL '3 hours';
+    END IF;
+
+    IF p_inicio::time >= '21:00:00'::time THEN
+        -- Verificación de la disponibilidad del docente
+        SELECT COUNT(*)
+        INTO v_existenciDisponibilidad
+        FROM disponibilidad_docente dsd
+        INNER JOIN dia d ON d.dia_id = dsd.dia_id
+        WHERE d.nombre_dia = p_dia
+        AND dsd.dni_docente = p_docente
+        AND dsd.estado_disponiblidad_docente = true
+        AND p_inicio >= dsd.h_inicio
+        AND to_char(p_fin::time, 'HH12:MI:SS AM') <= to_char(dsd.h_fin, 'HH12:MI:SS AM')
+        AND p_inicio < dsd.h_fin;
+    ELSE
+        SELECT COUNT(*)
+        INTO v_existenciDisponibilidad
+        FROM disponibilidad_docente dsd
+        INNER JOIN dia d ON d.dia_id = dsd.dia_id
+        WHERE d.nombre_dia = p_dia
+        AND dsd.dni_docente = p_docente
+        AND dsd.estado_disponiblidad_docente = true
+        AND p_inicio >= dsd.h_inicio
+        AND P_fin <= dsd.h_fin
+        AND p_inicio < dsd.h_fin;
+    END IF;
+
+    RAISE NOTICE 'Disponibilidad del Docente: %', v_existenciDisponibilidad;
+
+    -- Verificación de conflicto de horario del docente en otros grupos
+    SELECT COUNT(*)
+    INTO v_conflictoHorario
+    FROM horario h
+    INNER JOIN docente_grupo dg ON h.grupo_id = dg.grupo_id
+    WHERE dg.dni_docente = p_docente
+    AND h.dia = p_dia
+    AND (
+        (p_inicio < h.h_fin AND p_fin > h.h_inicio)
+    );
+
+    RAISE NOTICE 'Conflicto de Horario del Docente: %', v_conflictoHorario;
+
+    -- Verificación de conflicto de horario del docente en el mismo horario con otro grupo
+    SELECT COUNT(*) 
+    INTO v_conflictoGrupo
+    FROM horario hr
+    INNER JOIN grupo gr ON gr.grupo_id = hr.grupo_id
+    INNER JOIN docente_grupo dg ON gr.grupo_id = dg.grupo_id
+    INNER JOIN docente dc ON dc.dni_docente = dg.dni_docente
+    WHERE dia = p_dia AND h_inicio = p_inicio AND h_fin = p_fin AND dc.dni_docente = p_docente;
+
+    RAISE NOTICE 'Conflicto de Grupo del Docente: %', v_conflictoGrupo;
+
+    -- Verificación de conflicto de horario del ambiente
+    SELECT COUNT(*)
+    INTO v_conflictoAmbiente
+    FROM horario h
+    INNER JOIN asignacion_ambiente aa ON h.asignacion_id = aa.asignacion_id
+    INNER JOIN ambiente a ON aa.ambiente_id = a.ambiente_id
+    --WHERE a.descripcion_ambiente = (SELECT descripcion_ambiente FROM asignacion_ambiente WHERE asignacion_id = p_asignacion)
+    WHERE aa.asignacion_id = p_asignacion
+    AND h.dia = p_dia
+    AND (
+        (p_inicio < h.h_fin AND p_fin > h.h_inicio)
+    );
+
+    RAISE NOTICE 'Conflicto de Horario del Ambiente: %', v_conflictoAmbiente;
+
+    -- Obtención de la escuela
+    SELECT esc.escuela_id
+    INTO v_escuela
+    FROM escuela esc 
+    INNER JOIN plan_estudio pln ON esc.escuela_id = pln.escuela_id
+    INNER JOIN curso cu ON pln.plan_id = cu.plan_estudio_id
+    WHERE curso_id = p_curso;
+
+    RAISE NOTICE 'Escuela: %', v_escuela;
+
+    -- Obtención del ambiente
+    SELECT descripcion_ambiente 
+    INTO v_ambiente
+    FROM asignacion_ambiente aamb
+    INNER JOIN ambiente amb ON amb.ambiente_id = aamb.ambiente_id
+    WHERE asignacion_id = p_asignacion;
+
+    RAISE NOTICE 'Ambiente: %', v_ambiente;
+
+    SELECT COALESCE(ROUND(EXTRACT(EPOCH FROM SUM(h_fin - h_inicio)) / 3600, 0), 0) 
+    INTO v_h_max
+    FROM horario hr
+    INNER JOIN grupo gr ON gr.grupo_id = hr.grupo_id
+    INNER JOIN docente_grupo dcgr ON gr.grupo_id = dcgr.grupo_id
+    INNER JOIN docente dc ON dc.dni_docente = dcgr.dni_docente
+    WHERE dc.dni_docente = p_docente AND hr.dia = p_dia;
+
+    SELECT COUNT(*) 
+    INTO v_existenciaGrupo
+    FROM horario
+    WHERE grupo_id = p_grupo
+    AND dia = p_dia;
+
+    SELECT COUNT(*)
+    INTO v_docente_asignado
+    FROM docente_grupo
+    WHERE dni_docente = p_docente
+    AND grupo_id = p_grupo;
+
+    SELECT denominacion
+    INTO v_denominacion
+    FROM grupo 
+    WHERE grupo_id = p_grupo;
+
+    SELECT ciclo 
+    INTO v_ciclo
+    FROM curso
+    WHERE curso_id = p_curso;
+
+    SELECT COUNT(*) FROM horario hr
+    INTO v_conflictogrupociclo
+    INNER JOIN grupo gr ON gr.grupo_id = hr.grupo_id
+    INNER JOIN curso cu ON cu.curso_id = gr.curso_id
+    WHERE cu.ciclo = v_ciclo
+    AND gr.denominacion = v_denominacion
+    AND hr.h_inicio = p_inicio 
+    AND hr.h_fin = p_fin
+    AND hr.dia = p_dia;
+
+
+    IF v_docente_asignado > 0 THEN    -- Validación de la asignación
+        IF v_existenciDisponibilidad > 0 THEN  -- Validacion si existe disponibilidad en el dia y horas ingresadas
+            IF v_existenciaGrupo = 0 THEN -- Verificacion si el grupo existe en un dia en especifico 
+                IF v_conflictogrupociclo = 0 THEN
+                    IF v_conflictoHorario = 0 THEN -- Verificacion si el docente tiene cruce entre sus
+                        IF v_conflictoGrupo = 0 THEN
+                            IF v_conflictoAmbiente = 0 THEN
+                                IF EXISTS (
+                                    SELECT * FROM asignacion_ambiente
+                                    WHERE escuela_id = v_escuela
+                                ) THEN
+                                    -- Valida que el docente no puede enseñar más de 8 horas en un día
+                                    IF v_h_max <= 8 THEN
+                                        IF (p_fin - p_inicio) <= INTERVAL '5 hours' THEN
+                                            IF v_horasTotalCurso = v_horasCursoAsg THEN
+                                                UPDATE grupo SET estado_grupo = false WHERE grupo_id = p_grupo;
+                                                RETURN 9; -- El curso tiene todas sus horas asignadas en la semana
+                                            ELSE
+                                    
+                                                INSERT INTO horario(dia, h_inicio, h_fin, grupo_id, asignacion_id)
+                                                VALUES (p_dia, p_inicio, p_fin , p_grupo, p_asignacion);
+
+                                                RETURN 0;
+                                            END IF;
+                                        ELSE
+                                            RETURN 6; -- No se pueden asignar más de 5 horas de una misma clase
+                                        END IF;
+                                    ELSE
+                                        RETURN 5; -- El docente no puede enseñar más de 7 horas
+                                    END IF;
+                                ELSE
+                                    RETURN 4; -- El ambiente seleccionado no está asignado a la escuela
+                                END IF;
+                            ELSE                     
+                                RETURN 11; -- El ambiente ya está ocupado en ese horario
+                            END IF;
+                        ELSE
+                            RETURN 8; -- El docente ya está asignado a otro grupo en ese mismo horario
+                        END IF;
+                    ELSE
+                        RETURN 7; -- El docente ya está asignado a otro grupo en ese horario
+                    END IF;
+                ELSE
+                    RETURN 112; -- Dos grupos de igual denominacion y ciclo no deben cruzarse 
+                END IF;
+            ELSE
+                RETURN 3; -- El grupo ya tiene horario asignado
+            END IF;
+        ELSE
+            RETURN 2; -- Docente sin disponibilidad 
+        END IF; 
+    ELSE
+        RETURN 10; -- docente no asignado 
+    END IF;
+END;
+$$ LANGUAGE plpgsql;

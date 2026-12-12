@@ -1,0 +1,65 @@
+HTML:
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <canvas id="myChart" width="400" height="200"></canvas>
+</body>
+<script>
+    var ctx = document.getElementById('myChart').getContext('2d');
+    var docentes = {{ docentes | tojson | safe }};
+    var grupos = {{ grupos | tojson | safe }};
+    
+    var myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: docentes,
+            datasets: [{
+                label: 'Docentes',
+                data: grupos,
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+
+MAIN:
+from bd import obtener_conexion
+@app.route("/grafica_reporte")
+def grafica_reporte_docentes():
+    conexion = obtener_conexion()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(""" 
+                                SELECT 
+                    doc.apellido_paterno || ' ' || doc.apellido_materno || ' ' || doc.nombre_docente AS nombre_Docente, 
+                    COUNT(dg.grupo_id) 
+                FROM 
+                    docente doc               
+                INNER JOIN 
+                    docente_grupo dg ON doc.dni_docente = dg.dni_docente 
+                GROUP BY 
+                    doc.apellido_paterno, doc.apellido_materno, doc.nombre_docente
+                order by COUNT(dg.grupo_id) desc
+            """)
+            docentes_grupos = cursor.fetchall()
+            docentes = [docente[0] for docente in docentes_grupos]
+            grupos = [docente[1] for docente in docentes_grupos]
+            
+            print("Docentes:", docentes)
+            print("Grupos:", grupos)
+    finally:
+        conexion.close()
+    
+    return render_template(
+        "grafica_reporte.html",
+        docentes=docentes, grupos=grupos
+    )

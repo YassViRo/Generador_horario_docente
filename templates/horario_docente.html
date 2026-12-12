@@ -1,0 +1,194 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Reporte - Horarios de docente {% endblock %}
+{% block content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/horario_docente.css">
+{% endblock %}
+
+<div class="container-fluid">
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">Información de curso</h5>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <!-- Contenido del modal-->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="my-4 text-title-pantalla"> Horarios asignados por docente</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="cerrar" data-dismiss="alert" aria-label="cerrar">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <form action="/horario_docente" method="post" class="row g-3 align-items-center justify-content-between">
+
+        <div class=" d-flex d-block d-sm-block d-md-flex d-lg-flex d-xl-flex align-items-center my-2">
+            <div class="col-auto">
+                <label for="id_semestre" class="form-label">SEMESTRE ACADÉMICO:</label>
+            </div>
+            <div class="col-auto">
+                <select id="id_semestre" name="id_semestre" class="form-select">
+                    {% for semestre in semestres %}
+                    <option id="{{ semestre.codigo_semestre }}">{{ semestre.codigo_semestre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex d-block d-sm-block d-md-flex d-lg-flex d-xl-flex align-items-center my-2">
+            <div class="col-auto">
+                <label for="id_docente" class="form-label">DOCENTE:</label>
+            </div>
+            <div class="col-auto">
+                <input type="text" id="docente_input" placeholder="Escribe para buscar..." class="form-control"
+                    style="width: 390px;"
+                    onkeyup="filtrarDocentes('docente_input', 'resultados_docentes', '/horario_docente')">
+                <input type="hidden" id="docente_id" name="id_docente">
+                <div style="position: absolute;" id="resultados_docentes"></div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center my-2">
+            <div class="col-auto ">
+                <button type="submit" class="boton-mostrar">Mostrar Horario</button>
+            </div>
+        </div>
+
+    </form>
+
+    <hr>
+
+    <div class="d-flex align-items-center justify-content-between">
+
+        <p class="my-3 docente-name"><span>Docente:</span> {{ docente_seleccionado }}</p>
+  
+    </div>
+
+    <table id="tabla-horarios" class="table table-bordered text-center">
+        <thead class="tabla-encabezado">
+            <tr>
+                <th scope="col">Hora</th>
+                {% for diadiponible in diasdisponibles %}
+                <th scope="col">{{ diadiponible }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00',
+            '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00', '18:00-19:00',
+            '19:00-20:00', '20:00-21:00', '21:00-22:00', '22:00-23:00'] %}
+
+            {% for hora in horas %}
+
+            <tr>
+                <td class="hora">{{ hora }} </td>
+                {% for diadiponible in diasdisponibles %}
+                <td class="td-contenido  ">
+                    {% for horario in horarios %}
+                    {% if horario[0] == diadiponible and hora >= horario[1] and hora < horario[2] %} 
+                    <div class="hor-td">
+                        <div class="p-2">
+                            {{ horario[6]}}
+                            <br>
+                            ({{ horario[5]}} ciclo -- Grupo {{ horario[3]}} )
+                            <br>
+                            {{ horario[8]}}
+                        </div>
+                       
+                        <div class="horario {% if horario[7] == 'Presencial' %}modalidad-P{% else %}modalidad-V{% endif %}">{{horario[7]}}</div>
+                        <div class="p-2">
+                            {% if horario[9] == 3 %}
+                            Tipo: Práctico
+                            {% elif horario[9] == 2 %}
+                            Tipo: Teórico
+                            {% elif horario[9] == 4 %}
+                            Tipo: Teórico-Práctico
+                            {% elif horario[9] == 5 %}
+                            Tipo: Teórico-Práctico
+                            {% else %}
+                            Tipo: Desconocido
+                            {% endif %}
+                            <br>
+                            {{ horario[4]}}
+                        </div>
+                 
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% block js %}
+
+<script src="../static/js/extraJS/modal_horario.js"></script>
+<script src="../static/js/filtros/filtro_docente.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var closeButtons = document.querySelectorAll('.cerrar');
+        closeButtons.forEach(function(button) {
+            button.onclick = function() {
+                var alert = this.parentElement;
+                alert.style.opacity = '0';
+                setTimeout(function() { alert.style.display = 'none'; }, 600);
+            };
+        });
+        function mergeTableCellsByContent(tableId) {
+            var table = document.getElementById(tableId);
+            var rows = table.getElementsByTagName('tr');
+            var cols;
+            var i, j, cell, nextCell;
+            var cellContent, nextCellContent;
+            var rowspanCount;
+
+            for (j = 1; j < rows[0].cells.length; j++) { // empezar en 1 para evitar la columna de la hora
+                cell = null;
+                rowspanCount = 1;
+                for (i = 1; i < rows.length; i++) {
+                    cols = rows[i].cells;
+                    if (!cell) {
+                        cell = cols[j];
+                        cellContent = cell.innerHTML;
+                    } else {
+                        nextCell = cols[j];
+                        nextCellContent = nextCell.innerHTML;
+                        if (cellContent === nextCellContent && cellContent.trim() !== '') {
+                            rowspanCount++;
+                            nextCell.style.display = 'none';
+                            cell.rowSpan = rowspanCount;
+                        } else {
+                            cell = nextCell;
+                            cellContent = nextCellContent;
+                            rowspanCount = 1;
+                        }
+                    }
+                }
+            }
+        }
+        mergeTableCellsByContent('tabla-horarios');
+
+    });
+    </script>
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends "vista_principal.html" %}
+{% block titulo %} Inicio {% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="../static/css/gestion_horario.css">
+<link rel="stylesheet" href="../static/css/estilos_reutilizables.css">
+<link rel="stylesheet" href="../static/css/disponibilidad_docente.css">
+{% endblock %}
+{% block content %}
+<!--Modal confirmar eliminacion-->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmModalLabel">Confirmar eliminación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        ¿Estás seguro de que deseas eliminar todos los horarios? Esta acción no se puede deshacer.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button style="cursor: pointer; margin-left: 10px;" type="submit" class="boton-mostrar boton-eliminar"
+          id="confirmDeleteBtn">Eliminar horarios</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="container-fluid">
+  <h2 class="text-title-pantalla">Gestión de horarios generados {% for semestre in semestres %}
+    {{semestre.codigo_semestre}} {% endfor %}
+  </h2>
+
+  <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+    <button type="button" class="mx-2 btn" style="padding: 0.40rem 3rem;" id="nuevoHorario">Nuevo</button>
+    <button type="button" class="mx-2 btn" style="padding: 0.40rem 3rem;"
+      id="actualizarHorario">Modificar</button>
+    <button type="button" class="mx-2 btn" id="cancelar" style="padding: 0.40rem 3rem;" disabled>Cancelar</button>
+  </div>
+  <form action="/gestion_de_horario" method="post" class="row g-3">
+    <!--Semestre-->
+    <div class=" d-flex d-block d-sm-block d-md-flex d-lg-flex d-xl-flex align-items-center my-2 col-3">
+      <div class="col-auto">
+        <label form="id_semestre" class="form-label">SEMESTRE ACADÉMICO:</label>
+      </div>
+      <div class="col-auto">
+        <select id="id_semestre" class="form-select" disabled>
+          {% for semestre in semestres %}
+          <option value="{{ semestre.codigo_semestre }}">{{ semestre.codigo_semestre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <!--Escuela-->
+    <div class=" d-flex align-items-center my-2 col-4">
+      <div class="col-auto">
+        <label class="form-label">ESCUELA:</label>
+      </div>
+      <div style="width: 100%;">
+        <input id="id_escuela" type="text" class="form-control" value="{{escuelas}}" disabled>
+      </div>
+    </div>
+  </form>
+
+  <div class="row">
+    <div class="col-6">
+      <!--Curso-->
+      <form class="p-2" action="/gestion_de_horario" method="post">
+        <fieldset id="fieldset-curso" disabled>
+          <legend>CURSO</legend>
+          <div class=" d-flex ">
+            <div class="col-3">
+              <label class="pt-1">Curso:</label>
+            </div>
+            <div style="width: 100%; position: relative;">
+              <input type="text" id="curso_input" placeholder="Escribe el curso a buscar." class="form-control">
+              <input type="hidden" id="curso_id" name="id_curso">
+              <div id="resultados_cursos"></div>
+            </div>
+          </div>
+          <div id="alert-grupos" class="mt-3"></div>
+          <div style="height: 170px; overflow: auto;">
+            <table class="table table-bordered text-center">
+              <thead class="tabla-encabezado">
+                <tr>
+                  <th scope="col" class="col-1">N°</th>
+                  <th scope="col" class="col-2">Curso</th>
+                  <th scope="col" class="col-1">Ciclo</th>
+                  <th scope="col" class="col-1">G.H.</th>
+                  <th scope="col" class="col-2">Edificio</th>
+                  <th scope="col" class="col-2">Ambiente</th>
+                  <th scope="col" class="col-2">Día</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Aquí se llenarán los datos de los grupos horarios -->
+              </tbody>
+            </table>
+          </div>
+          <!--<input type="hidden" id="horario_id" name="id_horario">-->
+        </fieldset>
+      </form>
+      <!--Disponibilidad Docente-->
+      <form class="p-2" action="/gestion_de_horario" method="post">
+        <fieldset id="fieldset-disponibilidad" disabled>
+          <legend>DISPONIBILIDAD DOCENTE</legend>
+          <div class="card text-center">
+            <div class="card-header">
+              <ul class="nav nav-tabs card-header-tabs" id="nav-tabs-docentes">
+                <!-- Pestañas generadas dinámicamente -->
+              </ul>
+            </div>
+            <div class="card-body">
+              <div id="contenedor-docentes">
+                <!-- Contenido de las tarjetas generadas dinámicamente -->
+              </div>
+              <table class="table table-bordered text-center">
+                <thead class="tabla-encabezado">
+                  <tr>
+                    <th scope="col">Hora</th>
+                    {% for diadisponible in diasdisponibles %}
+                    <th scope="col">{{ diadisponible }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00', '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00', '18:00-19:00', '19:00-20:00', '20:00-21:00', '21:00-22:00'] %}
+                  {% for hora in horas %}
+                  <tr>
+                    <td class="hora">{{ hora }}</td>
+                    {% for diadisponible in diasdisponibles %}
+                    <td class="td-contenido" data-dia="{{ diadisponible }}" data-hora="{{ hora }}"></td>
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+      <div id="contenedor-docentes"></div>
+    </div>
+    <div class="col-6">
+      <!--Horario -->
+      <form action="/gestion_de_horario" method="post" class="p-2">
+        <fieldset id="fieldset-horario" disabled>
+          <legend>HORARIOS</legend>
+          <!--Input curso-->
+          <div class="px-2 row mb-3">
+            <label for="curso" class="col-sm-2 col-form-label">Curso:</label>
+            <div style="width: 100%; position: relative;" class="col-sm-10">
+              <input type="text" id="curso" placeholder="" class="form-control">
+              <input type="hidden" id="curso_id_horario" name="id_curso_horario">
+              <div id="resultados_cursos_horario"></div>
+            </div>
+          </div>
+          <div id="alert-grupoHorario" class="px-2 mt-3"></div>
+          <div class="row">
+            <div class="col-md-6">
+              <!--Input ciclo-->
+              <div class="px-2  row mb-3">
+                <label for="ciclo" class="col-sm-4 col-form-label">Ciclo:</label>
+                <div class="col-sm-8">
+                  <input type="text" class="form-control" id="ciclo" disabled>
+                </div>
+              </div>
+              <!--Input edificio-->
+              <div class="px-2 row mb-3">
+                <label class="col-sm-4 col-form-label">Edificio:</label>
+                <div class="col-sm-8">
+                  <select class="form-control" id="edificio_select" onchange="listarTipoAmbiente()">
+                    <option value="">-- Seleccione un edificio --</option>
+                    <!-- Edificios serán llenados por JavaScript -->
+                  </select>
+                </div>
+              </div>
+              <!--Select ambiente-->
+              <div class="px-2 row mb-3">
+                <label class="col-sm-4 col-form-label">Ambiente:</label>
+                <div class="col-sm-8">
+                  <select class="form-control" id="ambiente_select" onclick="buscarDisponibilidadHandler()">
+                    <option value="">-- Seleccione un ambiente --</option>
+
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <!--Input Grupo horario-->
+              <div class="px-2 row mb-3">
+                <label for="grupoHorario" class="col-sm-4 col-form-label">G. H.:</label>
+                <div class="col-sm-8">
+                  <input type="hidden" id="grupoHorario">
+                  <select class="form-control" id="grupo_horario_select" disabled>
+                    <option value="">-- Seleccione un grupo horario --</option>
+                  </select>
+                </div>
+              </div>
+              <!--Input tipo ambiente-->
+              <div class="px-2 row mb-3">
+                <label for="tipo_ambiente_select" class="col-sm-4 col-form-label">Tipo amb.:</label>
+                <div class="col-sm-8">
+                  <select class="form-control" id="tipo_ambiente_select" onchange="listarAmbientesFiltrados()">
+                    <option value="">-- Seleccione un tipo de ambiente --</option>
+
+                  </select>
+                </div>
+              </div>
+              <!--Input día-->
+              <div class="px-2 row mb-3">
+                <label for="dia_select" class="col-sm-4 col-form-label">Día:</label>
+                <div class="col-sm-8">
+                  <select class="form-control" id="dia_select">
+                    <option value="">-- Seleccione un día --</option>
+                    {% for diadisponible in diasdisponibles %}
+                    <option value="{{ diadisponible }}">{{ diadisponible }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <!--Input hora inicio-->
+              <div class="px-2 row mb-3">
+                <label for="start-time" class="col-sm-4 col-form-label">H. Inicio:</label>
+                <div class="col-sm-8 d-flex">
+                  <input type="time" id="start-time" class="form-control" name="start-time" data-bs-toggle="popover"
+                    data-bs-trigger="manual" data-bs-content="">
+                  <div class="button-group">
+                    <button type="button" onclick="incrementTime('start-time', 1)" class="btn-top"><i
+                        class='bx bx-chevron-up'></i></button>
+                    <button type="button" onclick="incrementTime('start-time', -1)" class="btn-down"><i
+                        class='bx bx-chevron-down'></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <!--Input hora fin-->
+              <div class="px-2 row mb-3">
+                <label for="end-time" class="col-sm-4 col-form-label">H. Fin:</label>
+                <div class="col-sm-8 d-flex">
+                  <input type="time" id="end-time" class="form-control" name="end-time" data-bs-toggle="popover"
+                    data-bs-trigger="manual" data-bs-content="">
+                  <div class="button-group">
+                    <button type="button" onclick="incrementTime('end-time', 1)" class="btn-top"><i
+                        class='bx bx-chevron-up'></i></button>
+                    <button type="button" onclick="incrementTime('end-time', -1)" class="btn-down"><i
+                        class='bx bx-chevron-down'></i></button>
+                  </div>
+                  <button type="button" class="p-2 px-3 form-control" style="margin-left: 1rem;" id="addButton"
+                    disabled><i class='bx bx-check'></i></button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <!--Horario ambientes-->
+          <div class="px-2 row">
+            <div class="col-md-12">
+              <div id="alert-container" class="mt-3"></div>
+              <input type="hidden" id="horario_id" name="id_horario">
+              <button type="button" class="p-2 px-3 form-control w-100 mb-1" id="btnActualizar"
+                onclick="obtenerValores()" disabled>Asignar
+                nuevo horario</button>
+            </div>
+            <div class="col-md-12 mb-1" style="color: red; font-weight: bold;">
+              * Para modificar un horario se debe eliminar el horario que existe con anterioridad.
+              <br>
+              * Para eliminar un horario haga click en la tabla de horarios.
+              <br>
+              * Luego de eliminar un horario vuelva a hacer click en el curso por modificar.
+            </div>
+            <div class="d-flex col-md-12 mt-2 mb-2">
+              <label class="col-3 px-1 m-0 col-form-label">Horario de ambiente:</label>
+              <input type="text" id="nombre-horario-ambiente" class="form-control" disabled>
+            </div>
+          </div>
+          <div id="alert-actualizacion" class="px-2 mt-3 col-md-12"></div>
+          <div class="d-flex px-2 justify-content-md-end mb-1">
+            <p style="font-size: 16px; font-weight: bold; margin: 0;" class="pb-1">
+              <span style="color: #000066; font-size: 24px;">■</span> Presencial
+              <span style="color: #800000; font-size: 24px; margin-left: 20px;">■</span> Virtual
+            </p>
+          </div>
+          <table id="tabla-horario-ambiente" class="table table-bordered text-center ">
+            <thead class="tabla-encabezado">
+              <tr>
+                <th scope="col">Hora</th>
+                {% for diadisponible in diasdisponibles %}
+                <th scope="col">{{ diadisponible }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% set horas = ['07:00-08:00', '08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00',
+              '12:00-13:00', '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00', '17:00-18:00',
+              '18:00-19:00', '19:00-20:00', '20:00-21:00', '21:00-22:00', '22:00-23:00'] %}
+              {% for hora in horas %}
+              <tr>
+                <td class="hora">{{ hora }}</td>
+                {% for diadisponible in diasdisponibles %}
+                <td class="td-contenido-ambiente" data-dia="{{ diadisponible }}" data-hora="{{ hora }}"></td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+        </fieldset>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="alertPlaceholder" class="container mt-3"></div>
+{% endblock %}
+{% block js %}
+<script src="../static/js/extraJS/gestion_mergeCell.js"></script>
+<script src="../static/js/filtros/filtro_cursos_gestion.js"></script>
+<script src="../static/js/extraJS/gestion_disponibilidadDocente.js"></script>
+<script src="../static/js/extraJS/gestion_parametros.js"></script>
+<script src="../static/js/extraJS/gestion_actualizarHorario.js"></script>
+<script src="../static/js/extraJS/gestion_validacionActualizacion.js"></script>
+<script src="../static/js/extraJS/gestion_incrementarHoras.js"></script>
+{% endblock %}

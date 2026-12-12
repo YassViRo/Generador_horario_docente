@@ -1,0 +1,49 @@
+
+
+
+/** CSS PARA EL INPUNT DONDE SE COLOCA LA CANTIDAD DE GRUPOS **/
+
+input[type="number"] {
+  padding: 0.5em;
+  border-radius: 0.5rem;
+  text-align: center;
+  color: rgb(0, 0, 0);
+  appearance: textfield;
+  margin: 0;
+  &::-webkit-inner-spin-button {
+    opacity: 1;
+    background: #e33439ff;
+  }
+}
+
+input.cant:disabled {
+  opacity: 0.5; 
+}
+
+.boton-mostrar {
+  padding: 0.375rem 3rem;
+}
+
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+  padding-right: 35px; /* Espacio para el botón de cierre */
+}
+
+.cerrar {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+  font-size: 20px;
+}
+
+.cerrar:hover {
+  opacity: 0.8;
+}

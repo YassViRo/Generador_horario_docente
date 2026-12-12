@@ -1,0 +1,44 @@
+/** CSS DE LA CELDA DE LA TABLA DISPONIBILIDAD **/
+
+td:has(> .disponibilidad-celda) {
+  background-color:#699BC9;
+  height: 100px;
+}
+
+/** CSS DEL BOTON DE LA TABLA DISPONIBILIDAD **/
+
+.boton-mostrar {
+  padding: 0.375rem 1.5rem;
+}
+
+/** CSS DEL TD DE LA TABLA HORARIO **/
+
+.td-contenido {
+  padding: 0px !important;
+  border-radius: 8px;
+
+}
+
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+  padding-right: 35px; /* Espacio para el botón de cierre */
+}
+
+.cerrar {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+  font-size: 20px;
+}
+
+.cerrar:hover {
+  opacity: 0.8;
+}

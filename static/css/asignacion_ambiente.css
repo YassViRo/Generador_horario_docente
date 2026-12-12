@@ -1,0 +1,93 @@
+.nav-link {
+    color: black;
+    border: none;
+}
+.nav-link.active {
+    font-weight: bold;
+    color: red !important;
+    border-bottom: 3px solid red;
+}
+.nav-tabs {
+    border-bottom: none;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.align-items-center {
+    display: flex;
+    align-items: center;
+}
+
+.justify-content-center {
+    justify-content: center;
+}
+
+.border {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: var(--custom-font-size, 13px);
+    overflow: hidden; /* Para manejar texto largo */
+    white-space: normal; /* Permitir el salto de línea */
+    word-wrap: break-word; /* Permitir la ruptura de palabras largas */
+    text-align: center; /* Centrar el texto horizontalmente */
+    cursor: pointer;
+}
+
+.piso{
+    font-family: 'Nunito', sans-serif;
+    font-size: var(--custom-font-size, 24px);
+}
+
+.celda-piso {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 210px;
+    /*width: 600px;*/
+}
+
+.celda-ambiente.selected {
+    background-color: red;
+    color: white;
+}
+
+.tooltip-inner {
+    background-color: #E33439FF !important; /* Fondo rojo */
+    color: white !important; /* Texto blanco */
+    padding: 5px 10px; /* Espaciado alrededor del texto */
+    border-radius: 4px; /* Bordes redondeados */
+    box-shadow: 0px 4px 9px #171a1f, 0px 0px 2px #171a1f; /* Sombra */
+    font-size: 14px; /* Tamaño de fuente */
+    position: relative;
+}
+
+.tooltip-arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #E33439FF; /* Color de la flecha */
+    bottom: 0px; /* Posiciona la flecha en la parte inferior del tooltip */
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.boton-registrar {
+    padding: 0.375rem 3rem;
+    background-color: #218838; /* Cambia el color según tus necesidades */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.boton-registrar:hover {
+    background-color: #007bff; /* Cambia el color según tus necesidades */
+}
+

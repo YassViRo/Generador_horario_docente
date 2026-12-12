@@ -1,0 +1,135 @@
+
+.cursosselec {
+    font-size: 14px; 
+    width: 100%; 
+    height: 35px;
+    border-color: rgb(141, 145, 152);
+    color: #BDC1CAFF;
+  }
+
+/** CSS PARA EL BOTON **/
+
+.boton-mostrar {
+  padding: 0.40rem 3rem;
+}
+
+/** CSS PARA EL COMBO MULTIPLE **/
+
+li {
+  text-align: start !important;
+}
+
+.drawer {
+  position: static !important;
+  z-index: 10 !important; 
+}
+
+.item-label {
+  color: black !important;
+  font-weight: bold;
+}
+
+.item-container {
+  background-color: rgb(223, 222, 222) !important;
+  border-color: rgb(189, 189, 189) !important;
+}
+
+.item-close-svg {
+  color: black !important;
+  font-weight: bold;
+}
+
+/** CSS PARA EL MULTI SELECT **/
+
+.select-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.select-input {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  border: solid 1px red;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.select-dropdown {
+  position: relative;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  background: #fff;
+  z-index: 1000;
+  display: none;
+}
+
+.select-dropdown.show {
+  display: block;
+}
+
+.filter-input-container {
+  padding: 10px;
+
+}
+
+.filter-input {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+
+}
+
+.select-item {
+  display: flex;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  justify-content: start;
+}
+
+.select-item input[type="checkbox"] {
+  margin-right: 10px;
+}
+
+.select-input:focus {
+  outline: none;
+  border: solid 1px red !important;
+  box-shadow: 0 -1px 4px -1px red, 
+                0 -1px 4px -1px red;
+}
+
+.filter-input {
+  border: solid 1px rgb(197, 195, 195);
+}
+
+.filter-input:focus {
+  outline: solid 1px rgb(196, 196, 196);
+}
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  position: relative;
+  padding-right: 35px; /* Espacio para el botón de cierre */
+}
+
+.cerrar {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+  font-size: 20px;
+}
+
+.cerrar:hover {
+  opacity: 0.8;
+}

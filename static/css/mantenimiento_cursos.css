@@ -1,0 +1,431 @@
+.pagination .page-link {
+    color: #e33439ff;
+    margin-left: 2px;
+    border-radius: 5px;
+  }
+  
+  .pagination .page-link:hover {
+    color: #e33439ff;
+  }
+  
+  .pagination .page-item.active .page-link {
+    background-color: #e33439ff;
+    border-color: #e33439ff;
+    color: white;
+  }
+  
+  .pagination .page-item.disabled .page-link {
+    color: #e33439ff;
+  }
+  
+  .cant {
+    border: none;
+  }
+  
+  /** CSS PARA LA TABLAS **/
+  .table {
+    width: 100%;
+    margin: 0 auto;
+    font-family: "Nunito", sans-serif;
+  }
+  
+  .table-bordered {
+    box-shadow: -15px 0px 79px 4px rgba(0, 0, 0, 0.1);
+    font-size: 14px;
+    table-layout: fixed;
+    width: 100%;
+  }
+  
+  .tabla-encabezado {
+    background-color: #e33439ff;
+    color: white;
+    font-weight: bold;
+  }
+  
+  .table-bordered td,
+  .table-bordered th {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /** MEDIA PARA AJUSTAR LE CONTENIDO DE LA TABLA CUANDO SEA PEQUEÑO **/
+  @media (max-width: 992px) {
+    .table-bordered td,
+    .table-bordered th {
+        white-space: nowrap;
+    }
+  }
+  
+  /** CSS PARA LOS LABELS **/
+  .form-label {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0;
+    font-size: 18px;
+  }
+  
+  /** CSS PARA EL SELECT **/
+  .form-select {
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+  }
+  
+  /** CSS PARA EL BOTON **/
+  .boton-mostrar {
+    padding: 0.40rem 3rem;
+    color: #fff;
+    background-color: #53c22cff;
+    border-color: #53c22cff;
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    transition: 0.3s ease;
+  }
+  
+  .boton-mostrar:hover {
+    background-color: rgb(66, 170, 29);
+    border-color: rgb(66, 170, 29);
+  }
+  
+  .boton-mostrar:focus {
+    box-shadow: 0 0 0 0.25rem rgb(66, 170, 29);
+    border: none;
+  }
+  
+  .boton-eliminar {
+    color: #fff;
+    background-color: #ff4d4d;  /* Rojo claro */
+    border-color: #ff4d4d;
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    border: none;
+    font-weight: bold;
+    transition: 0.3s ease;
+    margin-left: 5px;
+  }
+  
+  .boton-eliminar:hover {
+    background-color: #cc0000;  /* Rojo oscuro */
+    border-color: #cc0000;
+  }
+  
+  .boton-eliminar:focus {
+    box-shadow: 0 0 0 0.25rem rgba(170, 0, 0, 0.5);
+    border: none;
+  }
+  
+  /** CSS PARA EL FILTRADO DE LOS DOCENTES **/
+  #resultados_docentes {
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    max-height: 200px; 
+    overflow-y: auto; 
+    width: 390px;
+  }
+  
+  #resultados_docentes div {
+    padding: 5px;
+    cursor: pointer;
+  }
+  
+  #resultados_docentes div:hover {
+    background-color: #f1f1f1;
+  }
+  
+  /** CSS DE CHEKBOX PARA LA ACTIVACION DE ALGO **/
+  input[type="checkbox"] {
+    appearance: none;
+    width: 1.15em;
+    height: 1.15em;
+    border: 0.15em solid #e33439ff;
+    border-radius: 0.15em;
+    background-color: white;
+    margin: 0;
+    cursor: pointer;
+    position: relative; /* Para posicionar el pseudo-elemento */
+    padding: 0;
+  }
+  
+  input[type="checkbox"]::before {
+    content: "";
+    border: none;
+    width: 0.65em;
+    height: 0.65em;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0); /* Inicialmente oculto */
+    clip-path: polygon(
+      14% 44%,
+      0 65%,
+      50% 100%,
+      100% 16%,
+      80% 0%,
+      43% 62%
+    ); /* Forma del check */
+    background-color: rgb(255, 255, 255);
+    transition: transform 120ms ease-in-out;
+  }
+  
+  input[type="checkbox"]:checked {
+    background-color: #e33439ff;
+  }
+  
+  input[type="checkbox"]:checked::before {
+    transform: translate(-50%, -50%) scale(1); /* Mostrar el check cuando está seleccionado */
+  }
+  
+  .g {
+    text-align: center !important;
+    vertical-align: middle !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  
+  #resultados_cursos {
+    background-color: white;
+    border: 1px solid #ccc;
+    z-index: 1000;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto; 
+    position: absolute; /* Esto asegura que el dropdown no afecte la disposición de otros elementos */
+    width: 90%; /* Ajusta el ancho según sea necesario */
+  }
+  
+  #resultados_cursos div {
+    padding: 5px;
+    cursor: pointer;
+  }
+  
+  #resultados_cursos div:hover {
+    background-color: #f1f1f1;
+  }
+  
+  /** CSS PARA EL COMBO MULTIPLE **/
+  .cursosselec {
+      font-size: 14px; 
+      width: 100%; 
+      height: 35px;
+      border-color: rgb(141, 145, 152);
+      color: #BDC1CAFF;
+  }
+  
+  li {
+    text-align: start !important;
+  }
+  
+  .drawer {
+    position: static !important;
+    z-index: 10 !important; 
+  }
+  
+  .item-label {
+    color: black !important;
+    font-weight: bold;
+  }
+  
+  .item-container {
+    background-color: rgb(223, 222, 222) !important;
+    border-color: rgb(189, 189, 189) !important;
+  }
+  
+  .item-close-svg {
+    color: black !important;
+    font-weight: bold;
+  }
+  
+  /** CSS PARA EL MULTI SELECT **/
+  .select-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  
+  .select-input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: solid 1px red;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  
+  .select-dropdown {
+    position: relative;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #fff;
+    z-index: 1000;
+    display: none;
+  }
+  
+  .select-dropdown.show {
+    display: block;
+  }
+  
+  .filter-input-container {
+    padding: 10px;
+  
+  }
+  
+  .filter-input {
+    width: 100%;
+    padding: 5px;
+    box-sizing: border-box;
+  
+  }
+  
+  .select-item {
+    display: flex;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    justify-content: start;
+  }
+  
+  .select-item input[type="checkbox"] {
+    margin-right: 10px;
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: #f1f1f1; /* Color de fondo al pasar el cursor */
+    cursor: pointer; /* Cambia el cursor para indicar que la fila es interactiva */
+}
+
+button:disabled {
+  background-color: rgb(110, 109, 109);
+  color: white;
+  border: 1px solid rgb(110, 109, 109);
+  cursor: not-allowed;
+}
+
+button:disabled:hover,
+button:disabled:active,
+button:disabled:focus {
+    background-color: rgb(110, 109, 109);
+    color: white;
+    border: 1px solid rgb(110, 109, 109);
+}
+
+
+.swal2-popup.colored-toast.toast-success {
+  background-color: #d4edda; /* Fondo verde claro */
+  color: #155724; /* Texto verde oscuro */
+  width: 500px; /* Ajusta el tamaño del modal */
+  padding: 1.3rem; /* Ajusta el padding para hacerlo más compacto */
+}
+
+.swal2-popup.colored-toast.toast-success .swal2-title {
+  color: #155724; /* Texto verde oscuro */
+  font-size: 1.1rem;
+}
+
+.swal2-popup.colored-toast.toast-success .swal2-close {
+  color: #155724; /* Icono de cerrar verde oscuro */
+  position: relative;
+  display: inline-block; /* Para centrar dentro del contenedor con text-align */
+  top: -25px; /* Ajusta esto según sea necesario para alinear verticalmente con el texto */
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.colored-toast.toast-danger {
+  background-color: #e8a3aa; /* Rojo para peligro */
+  color: #b82433;
+  width: 500px; /* Ajusta el tamaño del modal */
+  padding: 1.3rem; /* Ajusta el padding para hacerlo más compacto */
+}
+
+
+.swal2-popup.colored-toast.toast-danger .swal2-title {
+  color: #b82433; /* Texto verde oscuro */
+  font-size: 1.1rem;
+}
+
+.swal2-popup.colored-toast.toast-danger .swal2-close {
+  color: #b82433; /* Icono de cerrar verde oscuro */
+  position: relative;
+  display: inline-block; /* Para centrar dentro del contenedor con text-align */
+  top: -25px; /* Ajusta esto según sea necesario para alinear verticalmente con el texto */
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.alert-hidden {
+  display: none;
+}
+
+#custom-alert.alert-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#custom-alert {
+  position: relative;
+  margin-bottom: 20px;
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1000;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  color: #51805d;
+}
+
+.alert-danger {
+  background-color: #edd4d4;
+  color: #805151;
+}
+
+.alert-warning {
+  background-color: #fff3cd;
+  color: #768051;
+}
+
+.alert-info {
+  background-color: #2196F3;
+  color: white;
+}
+
+#custom-alert .close-btn {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.alert-success .close-btn {
+  color: #151816;
+}
+
+.alert-danger .close-btn {
+  color: #231e1f;
+}
+
+.alert-warning .close-btn {
+  color: #161615;
+}
+
+.alert-info .close-btn {
+  color: white;
+}

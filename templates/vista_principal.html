@@ -1,0 +1,258 @@
+{% extends "maestra.html" %}
+{% block titulo %} Inicio {% endblock %}
+
+{% block contenido %}
+<nav class="sidebar close" data-cargo-id="{{ session['cargo_id'] }}">
+    <header>
+        <div class="image-text">
+            <span class="image">
+                <img src="{{ url_for('static', filename='img/logo-USAT.png') }}" alt="">
+            </span>
+
+            <div class="text logo-text">
+                <span class="empresa">USAT</span>
+                <span class="rol">
+                    {% if session['cargo_id'] == 1 %}
+                        Administrador
+                    {% elif session['cargo_id'] == 2 %}
+                        Docente
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class='toggle-container'>
+            <i class='bx bx-chevrons-right toggle'></i>
+        </div>
+    </header>
+
+    <div class="menu-bar">
+        <div class="menu">
+            <ul class="menu-links">
+                {% if session['cargo_id'] == 1 %}
+                <li class="nav-link my-4">
+                    <a href="{{url_for('index')}}">
+                        <i class='bx bx-home icon'></i>
+                        <span class="text nav-text">Inicio</span>
+                    </a>
+                </li>
+
+                <li class="nav-link my-4" id="toggleLinkHorario" style="cursor: pointer;">
+                    <a>
+                        <i class='bx bx-calendar-check icon'></i>
+                        <span class="text nav-text">Horario docentes</span>
+                        <i class='bx bxs-chevron-down icon' style="margin-left: 25px;"></i>
+                    </a>
+                </li>
+
+                <div id="toggleContentHorario" style="display: none;">
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('carga_de_disponibilidad')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Carga de disponibilidad</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('activacion_de_cursos')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Activación de cursos</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('asignacion_de_carga')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Asignación de carga</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('generacion_de_horario')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Generación de horario</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('gestion_de_horario')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Gestión de horario</span>
+                        </a>
+                    </li>
+                </div>
+                {% endif %}
+
+                {% if session['cargo_id'] == 1 or 2 %}
+                <li class="nav-link my-4" id="toggleLinkReporte" style="cursor: pointer;">
+                    <a>
+                        <i class='bx bx-clipboard icon'></i>
+                        <span class="text nav-text">Reportes</span>
+                        <i class='bx bxs-chevron-down icon' style="margin-left: 25px;"></i>    
+                    </a>
+                </li>
+
+                <div id="toggleContentReporte" style="display: none;">
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('horario_docente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Horarios asignados por docente</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('horario_cursos')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Horarios asignados por curso</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('reporte_horarios_segun_ambiente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Horarios asignados por ambiente</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('horario_ciclo')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Horarios asignados por ciclo</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('descargar_horario')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Descargar horarios por docente</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('disponibilidad_docente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Mostrar disponibilidad por docente</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('rep_horas_asignadas_docente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Horas asignadas por docente</span>
+                        </a>
+                    </li>
+                </div>
+                {% endif %}
+
+                {% if session['cargo_id'] == 1 %}
+                <li class="nav-link my-4" id="toggleLinkConfiguracion" style="cursor: pointer;">
+                    <a>
+                        <i class='bx bxs-wrench icon'></i>
+                        <span class="text nav-text">Config. Semestral</span>
+                        <i class='bx bxs-chevron-down icon' style="margin-left: 17px;"></i>
+                    </a>
+                </li>
+
+                <div id="toggleContentConfiguracion" style="display: none;">
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('asignacion_ambiente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Asignación de ambientes</span>
+                        </a>
+                    </li>
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('activacion_dias')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Activación de días hábiles</span>
+                        </a>
+                    </li>
+
+                </div>
+                {% endif %}
+
+                {% if session['cargo_id'] == 1 %}
+                <li class="nav-link my-4" id="toggleLinkMantenimiento" style="cursor: pointer;">
+                    <a>
+                        <i class='bx bxs-cog icon'></i>
+                        <span class="text nav-text">Mantenimiento</span>
+                        <i class='bx bxs-chevron-down icon' style="margin-left: 51px;"></i>
+                    </a>
+                </li>
+
+                <div id="toggleContentMantenimiento" style="display: none;">
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('mantenimiento_ambiente')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Mantenimiento de ambientes</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-link my-4">
+                        <a href="{{url_for('mantenimiento_cursos')}}">
+                            <i class='bx icon'></i>
+                            <span class="text nav-text">Mantenimiento de cursos</span>
+                        </a>
+                    </li>
+                </div>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="contenido_cambiante">
+    <div class="head-user col-12">
+        <span class="image-user " style="justify-content: right; cursor: pointer;">
+            <a href="{{url_for('index')}}" style="text-decoration: none; color: black;">
+                <i class='bx bx-home icon' style=' font-size: 30px;'></i>
+            </a>
+        </span>
+
+        <div class="dropdown">
+            <button class="btn dropdown d-flex align-items-center datos-sesion" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="image-user ml-4" style="justify-content: right;">
+                    <i class='bx bxs-user-circle icon' style='color:#e33439ff; font-size: 45px;'></i>
+                </span>
+                <span class="user-name ml-2" style="font-size: 20px; font-weight: bold;">{{ session['nombre_usuario'] }}</span>
+            </button>
+            <ul class="dropdown-menu custom-dropdown">
+                <li><a class="d-flex dropdown-item align-items-center" href="{{ url_for('logout') }}"><i class='bx bx-log-out' style="font-size: 20px; margin-right: 5px;"></i>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="px-4 py-3">
+        {% block content %}{% endblock %}
+    </div>
+</section>
+{% block js %}
+<script src="../static/js/extraJS/sidebar.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var cargoId = session['cargo_id'];
+        var toggleLinkReporte = document.getElementById('toggleLinkReporte');
+        var toggleContentReporte = document.getElementById('toggleContentReporte');
+
+        // Mostrar el menú de reportes si cargo_id es 2 al cargar la página
+        if (cargoId == 2) {
+            sessionStorage.setItem('reporteOpen', 'true');
+        }
+
+        // Restaurar el estado del menú al cargar la página
+        if (sessionStorage.getItem('reporteOpen') === 'true') {
+            toggleContentReporte.style.display = 'block';
+        } else {
+            toggleContentReporte.style.display = 'none';
+        }
+
+        // Alternar el estado del menú de reportes al hacer clic
+        toggleLinkReporte.addEventListener('click', function() {
+            if (toggleContentReporte.style.display === 'none') {
+                toggleContentReporte.style.display = 'block';
+                sessionStorage.setItem('reporteOpen', 'true');
+            } else {
+                toggleContentReporte.style.display = 'none';
+                sessionStorage.setItem('reporteOpen', 'false');
+            }
+        });
+
+        // Guardar el estado al hacer clic en cualquier enlace de reporte
+        var reportLinks = document.querySelectorAll('#toggleContentReporte a');
+        reportLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                sessionStorage.setItem('reporteOpen', 'true');
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
